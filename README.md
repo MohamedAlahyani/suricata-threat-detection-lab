@@ -2,8 +2,6 @@
 
 An advanced network security laboratory focused on the installation, configuration, testing, and evaluation of **Suricata as an Intrusion Detection and Prevention System (IDS/IPS)**.
 
-This project is being developed as a semester project for the **Fundamentals of Security in Communications** course at **VŠB – Technical University of Ostrava**.
-
 The goal is to build an isolated cybersecurity laboratory in which controlled network attacks can be generated, detected, analyzed, and eventually blocked using Suricata.
 
 The project also includes custom Suricata detection rules, attack simulations, security log analysis, rule tuning, performance evaluation, and a graphical web dashboard for visualizing security events.
