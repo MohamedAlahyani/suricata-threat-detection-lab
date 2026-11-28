@@ -1,0 +1,12 @@
+# Nmap 7.99 scan initiated Thu Nov 26 16:41:30 2026 as: /usr/lib/nmap/nmap --privileged -sT -n -p 21,22,23,80,443 --reason -oN /home/kali-attacker/suricata-lab/lab10/scan-results.txt 192.168.57.30
+Nmap scan report for 192.168.57.30
+Host is up, received echo-reply ttl 63 (0.0011s latency).
+
+PORT    STATE    SERVICE REASON
+21/tcp  filtered ftp     no-response
+22/tcp  open     ssh     syn-ack
+23/tcp  filtered telnet  no-response
+80/tcp  open     http    syn-ack
+443/tcp filtered https   no-response
+
+# Nmap done at Thu Nov 26 16:41:31 2026 -- 1 IP address (1 host up) scanned in 1.28 seconds

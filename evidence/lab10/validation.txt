@@ -1,0 +1,14 @@
+Notice: suricata: This is Suricata version 8.0.3 RELEASE running in SYSTEM mode
+Info: cpu: CPUs/cores online: 2
+Info: suricata: Running suricata under test mode
+Info: suricata: Setting engine mode to IDS mode by default
+Info: exception-policy: master exception-policy set to: auto
+Info: suricata: Preparing unexpected signal handling
+Info: logopenfile: fast output device (regular) initialized: fast.log
+Info: logopenfile: eve-log output device (regular) initialized: eve.json
+Info: logopenfile: stats output device (regular) initialized: stats.log
+Info: detect: 1 rule files processed. 53593 rules successfully loaded, 0 rules failed, 0 rules skipped
+Info: threshold-config: Threshold config parsed: 0 rule(s) found
+Info: detect: 53598 signatures processed. 1254 are IP-only rules, 4545 are inspecting packet payload, 47564 inspect application layer, 110 are decoder event only
+Notice: mpm-hs: Rule group caching - loaded: 121 newly cached: 0 total cacheable: 121
+Notice: suricata: Configuration provided was successfully loaded. Exiting.

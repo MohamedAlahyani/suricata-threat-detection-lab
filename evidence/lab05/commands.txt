@@ -1,0 +1,27 @@
+Date: 2026-11-25
+Interface: eth0
+Target: 192.168.56.30
+Times below are Kali local time.
+
+18:06:50 - ICMP test
+ping -c 4 192.168.56.30
+
+18:09:10 - SSH test
+ssh labuser@192.168.56.30
+
+18:11:44 - HTTP test
+curl -i http://192.168.56.30
+
+18:14:40 - Repeated ICMP test
+18:14:43 - Repeated SSH test
+18:15:18 - Repeated HTTP test
+
+Capture commands:
+
+sudo tcpdump -i eth0 -nn -w baseline-ping.pcap 'icmp and host 192.168.56.30'
+
+sudo tcpdump -i eth0 -nn -w baseline-ssh.pcap 'tcp port 22 and host 192.168.56.30'
+
+sudo tcpdump -i eth0 -nn -w baseline-http.pcap 'tcp port 80 and host 192.168.56.30'
+
+sudo tcpdump -i eth0 -nn -w baseline-repeat.pcap 'host 192.168.56.30 and (icmp or tcp port 22 or tcp port 80)'
