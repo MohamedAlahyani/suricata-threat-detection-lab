@@ -1450,3 +1450,36 @@ This project is being completed by me (Mohammed Alahyani) and Mouad Hassari as p
 This repository is intended exclusively for educational cybersecurity research and experimentation in authorized environments.
 
 No content in this project should be used to test, scan, attack, interfere with, or access systems without explicit permission.
+
+## Repository Organization
+
+| Directory | Purpose |
+|---|---|
+| `docs/` | Project documentation and laboratory setup |
+| `docs/topology/` | Network architecture and addressing plan |
+| `config/` | Reviewed laboratory configurations |
+| `rules/` | Custom Suricata detection rules |
+| `scenarios/` | Reproducible security testing scenarios |
+| `captures/` | Sanitized network packet captures |
+| `evidence/` | Experimental results and supporting evidence |
+| `metrics/` | Detection and performance measurements |
+| `dashboard/` | Monitoring dashboard implementation |
+| `website/` | Project presentation website |
+
+### Documentation and Reproducibility
+
+- [Network topology](docs/topology/README.md)
+- [Network diagram](docs/topology/network-diagram.md)
+- [Experiment template](scenarios/TEMPLATE.md)
+- [Evidence collection checklist](docs/evidence-checklist.md)
+
+### Collaboration
+
+Each team member works on their assigned issues using
+dedicated Git branches.
+
+Contributions are integrated through pull requests and
+teammate verification.
+
+All evidence must be reviewed and sanitized before being
+committed to the repository.

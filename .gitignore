@@ -1,0 +1,41 @@
+# Credentials and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+
+# Unreviewed evidence
+raw-evidence/
+unsanitized/
+private/
+
+# Virtual machine files
+*.vmdk
+*.vdi
+*.vmem
+*.vmsn
+*.vmss
+*.vmx
+*.ova
+*.iso
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Development files
+node_modules/
+.next/
+dist/
+build/
+__pycache__/
+.venv/
+
+# Temporary files
+*.tmp
+*.swp
+*.bak
