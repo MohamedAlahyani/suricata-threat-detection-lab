@@ -15,6 +15,7 @@ This directory contains reviewed experimental results from the isolated Suricata
 | 14 | Repeated SSH activity detection | Mouad Hassari | Tested locally |
 | 17 | False-positive measurement and tuning | Mouad Hassari | Tested locally |
 | 24 | EVE JSON parser | Mouad Hassari | Tested locally |
+| 25 | Detection and prevention metrics | Mouad Hassari | Detection validated; IPS pending |
 
 ## Experimental Limitations
 
@@ -40,3 +41,4 @@ Behavioural detection will be investigated during Lab 13.
 - [Lab 14 — Repeated SSH activity](lab14/)
 - [Lab 17 — False-positive measurement and tuning](lab17/)
 - [Lab 24 — EVE JSON parser](lab24/)
+- [Lab 25 — Detection and prevention metrics](lab25/)
