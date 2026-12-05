@@ -39,3 +39,6 @@ __pycache__/
 *.tmp
 *.swp
 *.bak
+# Python cache
+__pycache__/
+*.pyc
