@@ -1,0 +1,4 @@
+12/05/2026-20:39:27.062706  [**] [1:1000132:1] LAB13 Possible HTTP Service Enumeration [**] [Classification: Attempted Information Leak] [Priority: 2] {TCP} 192.168.56.10:49334 -> 192.168.57.30:80
+12/05/2026-20:39:26.999210  [**] [1:1000132:1] LAB13 Possible HTTP Service Enumeration [**] [Classification: Attempted Information Leak] [Priority: 2] {TCP} 192.168.56.10:49294 -> 192.168.57.30:80
+12/05/2026-20:39:27.048571  [**] [1:1000131:1] LAB13 Possible TCP Port Scan [**] [Classification: Attempted Information Leak] [Priority: 2] {TCP} 192.168.56.10:49324 -> 192.168.57.30:80
+12/05/2026-20:39:27.076563  [**] [1:1000132:1] LAB13 Possible HTTP Service Enumeration [**] [Classification: Attempted Information Leak] [Priority: 2] {TCP} 192.168.56.10:49362 -> 192.168.57.30:80
