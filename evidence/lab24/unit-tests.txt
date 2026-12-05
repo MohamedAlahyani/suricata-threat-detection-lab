@@ -1,0 +1,14 @@
+test_alert (test_eve_parser.TestEveParser.test_alert) ... ok
+test_blocked_event (test_eve_parser.TestEveParser.test_blocked_event) ... ok
+test_flow (test_eve_parser.TestEveParser.test_flow) ... ok
+test_invalid_optional_objects (test_eve_parser.TestEveParser.test_invalid_optional_objects) ... ok
+test_missing_fields (test_eve_parser.TestEveParser.test_missing_fields) ... ok
+test_mixed_records (test_eve_parser.TestEveParser.test_mixed_records) ... ok
+test_same_input_output (test_eve_parser.TestEveParser.test_same_input_output) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.014s
+
+OK
+Skipped malformed record: line 4
+Skipped malformed record: line 5
