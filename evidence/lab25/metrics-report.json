@@ -1,0 +1,114 @@
+{
+  "baseline": {
+    "scenarios": 4,
+    "total_alerts": 6,
+    "detection": {
+      "TP": 2,
+      "FP": 1,
+      "TN": 1,
+      "FN": 0,
+      "precision_pct": 66.67,
+      "recall_pct": 100.0,
+      "false_positive_rate_pct": 50.0,
+      "accuracy_pct": 75.0,
+      "f1_pct": 80.0
+    },
+    "prevention": null,
+    "prevention_scored_scenarios": 0,
+    "latency_ms": null,
+    "details": [
+      {
+        "scenario": "tcp-scan",
+        "ground_truth": "positive",
+        "alerts": 1,
+        "detected": true,
+        "reported_block_records": 0,
+        "expected_block": null,
+        "observed_block": null
+      },
+      {
+        "scenario": "service-scan",
+        "ground_truth": "positive",
+        "alerts": 4,
+        "detected": true,
+        "reported_block_records": 0,
+        "expected_block": null,
+        "observed_block": null
+      },
+      {
+        "scenario": "benign",
+        "ground_truth": "negative",
+        "alerts": 0,
+        "detected": false,
+        "reported_block_records": 0,
+        "expected_block": null,
+        "observed_block": null
+      },
+      {
+        "scenario": "benign-burst",
+        "ground_truth": "negative",
+        "alerts": 1,
+        "detected": true,
+        "reported_block_records": 0,
+        "expected_block": null,
+        "observed_block": null
+      }
+    ]
+  },
+  "tuned": {
+    "scenarios": 4,
+    "total_alerts": 4,
+    "detection": {
+      "TP": 2,
+      "FP": 0,
+      "TN": 2,
+      "FN": 0,
+      "precision_pct": 100.0,
+      "recall_pct": 100.0,
+      "false_positive_rate_pct": 0.0,
+      "accuracy_pct": 100.0,
+      "f1_pct": 100.0
+    },
+    "prevention": null,
+    "prevention_scored_scenarios": 0,
+    "latency_ms": null,
+    "details": [
+      {
+        "scenario": "tcp-scan",
+        "ground_truth": "positive",
+        "alerts": 1,
+        "detected": true,
+        "reported_block_records": 0,
+        "expected_block": null,
+        "observed_block": null
+      },
+      {
+        "scenario": "service-scan",
+        "ground_truth": "positive",
+        "alerts": 3,
+        "detected": true,
+        "reported_block_records": 0,
+        "expected_block": null,
+        "observed_block": null
+      },
+      {
+        "scenario": "benign",
+        "ground_truth": "negative",
+        "alerts": 0,
+        "detected": false,
+        "reported_block_records": 0,
+        "expected_block": null,
+        "observed_block": null
+      },
+      {
+        "scenario": "benign-burst",
+        "ground_truth": "negative",
+        "alerts": 0,
+        "detected": false,
+        "reported_block_records": 0,
+        "expected_block": null,
+        "observed_block": null
+      }
+    ]
+  }
+}
