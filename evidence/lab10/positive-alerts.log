@@ -1,0 +1,2 @@
+11/26/2026-21:54:00.781922  [**] [1:2009358:8] ET SCAN Nmap Scripting Engine User-Agent Detected (Nmap Scripting Engine) [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.10:34492 -> 192.168.57.30:80
+11/26/2026-21:54:00.781922  [**] [1:2024364:5] ET SCAN Possible Nmap User-Agent Observed [**] [Classification: Web Application Attack] [Priority: 1] {TCP} 192.168.56.10:34492 -> 192.168.57.30:80
