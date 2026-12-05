@@ -13,6 +13,7 @@ This directory contains reviewed experimental results from the isolated Suricata
 | 10 | Initial detection experiments | Mouad Hassari | Partially validated |
 | 13 | Scan and service enumeration detection | Mouad Hassari | Tested locally |
 | 14 | Repeated SSH activity detection | Mouad Hassari | Tested locally |
+| 17 | False-positive measurement and tuning | Mouad Hassari | Tested locally |
 
 ## Experimental Limitations
 
@@ -36,3 +37,4 @@ Behavioural detection will be investigated during Lab 13.
 - [Lab 10 — Detection experiments](lab10/)
 - [Lab 13 — Scan and enumeration detection](lab13/)
 - [Lab 14 — Repeated SSH activity](lab14/)
+- [Lab 17 — False-positive measurement and tuning](lab17/)
