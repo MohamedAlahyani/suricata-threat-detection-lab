@@ -9,7 +9,7 @@ This directory contains reviewed experimental results from the isolated Suricata
 | 05 | Normal baseline traffic | Mouad Hassari | Tested locally |
 | 06 | Controlled Nmap traffic | Mouad Hassari | Tested locally |
 | 08 | Routed network validation | Shared | Independent review pending |
-| 09 | Suricata IDS configuration | Mohammed Alahyani | Assigned implementation pending confirmation |
+| 09 | Suricata IDS configuration | Mouad Hassari | Local practice implementation; teammate verification pending |
 | 10 | Initial detection experiments | Mouad Hassari | Partially validated |
 
 ## Experimental Limitations

@@ -1431,7 +1431,7 @@ Final report/demo:        Not started
 
 # Project Team
 
-This project is being completed by me (Mohammed Alahyani) and Mouad Hassari as part of the Fundamentals of Security in Communications course
+This project is being completed by Mouad Hassari and Mohammed Alahyani as part of the Fundamentals of Security in Communications course.
 
 ---
 
