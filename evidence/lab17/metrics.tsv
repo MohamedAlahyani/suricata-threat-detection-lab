@@ -1,0 +1,9 @@
+Metric	Before	After
+TP	2	2
+FP	1	0
+TN	1	2
+FN	0	0
+Precision	66.67%	100%
+Recall	100%	100%
+FPR	50%	0%
+Accuracy	75%	100%
