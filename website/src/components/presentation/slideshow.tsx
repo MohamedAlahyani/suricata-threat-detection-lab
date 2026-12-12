@@ -5,26 +5,74 @@ import { ArrowLeft, ArrowRight, Maximize, Minimize, Timer } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Topology } from "@/components/architecture/topology";
+import { InitialTopology } from "@/components/architecture/evolution";
 import { Simulator } from "@/components/demonstration/simulator";
 import { MatchedSummary } from "@/components/documentation/matched-summary";
 import { Status } from "@/components/documentation/elements";
 import { mohamed, mouad } from "@/data/environments";
 import { fraction, matched } from "@/lib/metrics";
 
-const slides = [
-  { title: "Advanced Configuration of the Suricata IPS", time: 45, points: ["Compare observation and enforcement on the same isolated HTTP path.", "Evaluate delivery, detection and operational recovery."], link: "/introduction/" },
-  { title: "State of the art", time: 55, points: ["Firewalls control reachability. Protocol-aware IPS can enforce on parsed fields.", "Zeek provides monitoring and protocol logs. NDR and SIEM contextualize activity."], link: "/state-of-the-art/" },
-  { title: "Isolated network topology", time: 60, points: ["Two VMware segments with a dual-interface Ubuntu sensor in the routing path."], link: "/architecture/" },
-  { title: "From signature to verdict", time: 65, points: ["Passive AF_PACKET observes traffic on ens33.", "Inline NFQUEUE 0 applies verdicts to selected forwarded HTTP.", "The marker rule inspects a normalized URI and records a stable SID."], link: "/technology/" },
-  { title: "Implementation and recovery", time: 60, points: ["Validate local rules and verify ordinary traffic before and after the inline change.", "LAB-23 recorded restored blocking after reboot. Startup traffic passed under bypass."], link: "/implementation/" },
-  { title: "Practical demonstration", time: 80, points: ["Use the same harmless marker in IDS and IPS modes."], link: "/demonstration/" },
-  { title: "Recorded HTTP results", time: 75, points: [
+type Slide = {
+  title: string;
+  time: number;
+  points: string[];
+  link: string;
+  visual?: "initial" | "routed" | "simulation" | "results";
+};
+
+const slides: Slide[] = [
+  { title: "Advanced Configuration of the Suricata IPS", time: 35, points: [
+    "Can the same engine detect a known HTTP marker, stop delivery inline and keep ordinary HTTP available?",
+    "An isolated laboratory gave us control over the endpoints, path and inputs.",
+  ], link: "/introduction/" },
+  { title: "State of the art", time: 35, points: [
+    "Firewalls control reachability. Protocol-aware inspection adds context from fields such as the HTTP URI.",
+    "Suricata supports both passive alerts and inline verdicts, with structured EVE output for correlation.",
+  ], link: "/state-of-the-art/" },
+  { title: "Building the virtual laboratory", time: 55, points: [
+    "A Kali client and Ubuntu victim shared an isolated VMware LAN Segment. External connectivity stayed disconnected during tests.",
+    "ICMP and routes checked the path. SSH provided administration and HTTP supplied a repeatable service control.",
+  ], link: "/implementation/#virtual-machines", visual: "initial" },
+  { title: "Adding the routed sensor", time: 45, points: [
+    "The dedicated Ubuntu sensor divided the network into two segments, with one interface on each.",
+    "Both routes pass through the sensor. Forwarding and interface snapshots support the final topology.",
+  ], link: "/architecture/", visual: "routed" },
+  { title: "Engineering passive detection", time: 50, points: [
+    "Mohamed used Suricata 7.0.3 in AF_PACKET mode on ens33.",
+    "A local signature evaluated a harmless string in the normalized HTTP URI and recorded a distinct SID.",
+    "Offline rule management reused local rules and exercised validation and regression checks.",
+  ], link: "/detection-prevention/#engineering" },
+  { title: "Moving inline and restoring service", time: 45, points: [
+    "nftables passed selected forwarded HTTP to NFQUEUE 0. The drop verdict could stop delivery.",
+    "Systemd and persistent network settings restored the path after reboot. Queue bypass favored availability during initialization.",
+    "The stopped-listener and other failure scenarios remain unverified.",
+  ], link: "/reliability/" },
+  { title: "Practical demonstration", time: 65, points: [
+    "Try an ordinary request and the same harmless marker in passive and inline modes.",
+    "The browser model illustrates the verdict and delivery. Actual evidence comes from the lab exports.",
+  ], link: "/demonstration/", visual: "simulation" },
+  { title: "How the system was evaluated", time: 45, points: [
+    "Mohamed ran five legitimate requests and three marker requests per mode. Client responses, server receipt and EVE decisions were correlated.",
+    "Mouad’s scan, service, tuning, replay and normalization work used separate evidence. Consolidated trial figures remain reported.",
+  ], link: "/results/#method" },
+  { title: "What the comparison demonstrated", time: 75, points: [
     "Marker detection · IDS " + fraction(matched.modes.IDS.detected) + " · IPS " + fraction(matched.modes.IPS.detected),
     "Legitimate HTTP success · IDS " + fraction(matched.modes.IDS.legitimate) + " · IPS " + fraction(matched.modes.IPS.legitimate),
-  ], link: "/results/" },
-  { title: "Contributions and limitations", time: 65, points: ["Mohamed covered setup, HTTP enforcement, recovery, comparison and documentation.", "Mouad reported tuning, scan prevention, availability, replay, parsing and metrics.", "Original evidence and cross-author reconciliation are pending."], link: "/evaluation/" },
-  { title: "Conclusion", time: 35, points: ["Selective inline prevention worked for the recorded marker trials with ordinary HTTP available.", "Repeat with larger, randomized samples and audit failure states using original records."], link: "/conclusion/" },
+    "The inline verdict prevented marked delivery in this controlled series.",
+  ], link: "/results/#outcomes", visual: "results" },
+  { title: "Contributions and limitations", time: 50, points: [
+    "Mohamed built the routed sensor and HTTP enforcement, recovery checks and matched series. Mouad worked on tuning, scan prevention, availability, replay, EVE parsing and metrics.",
+    "The comparison and interpretation were shared. Small samples and VM scheduling limit latency inference.",
+    "The dashboard remains a prototype with unvalidated live data integration and filters.",
+  ], link: "/evaluation/" },
+  { title: "Conclusion", time: 40, points: [
+    "The project demonstrated selective prevention and legitimate HTTP availability on a controlled route.",
+    "Broader evidence requires larger workloads, repeatable failure tests and complete trial-level reconciliation.",
+  ], link: "/conclusion/" },
 ];
+
+const allottedTime = slides.reduce((total, slide) => total + slide.time, 0);
+const talkLimit = 600;
 
 function clock(seconds: number) {
   return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
@@ -80,7 +128,7 @@ export function Slideshow() {
   return <div ref={stage} className="presentation">
     <div className="slide-head">
       <Link href="/"><ArrowLeft size={17} /> Back to report</Link>
-      <span className="eyebrow">LAB-28 · Presentation</span>
+      <span className="eyebrow">Project presentation</span>
       <button type="button" className="secondary-link" onClick={toggleFullscreen}>{fullscreen ? <Minimize size={17} /> : <Maximize size={17} />}{fullscreen ? "Exit full screen" : "Full screen"}</button>
     </div>
     {fullscreenError && <p role="status">Full-screen mode is unavailable in this browser context.</p>}
@@ -92,9 +140,10 @@ export function Slideshow() {
         <h1>{slide.title}</h1>
         {index === 0 && <p className="slide-authors">{mohamed} · {mouad}</p>}
         <ul>{slide.points.map((point) => <li key={point}>{point}</li>)}</ul>
-        {index === 2 && <Topology />}
-        {index === 5 && <Simulator compact />}
-        {index === 6 && <><Status value={matched.status} /><MatchedSummary /></>}
+        {slide.visual === "initial" && <InitialTopology />}
+        {slide.visual === "routed" && <Topology mode="routing" />}
+        {slide.visual === "simulation" && <Simulator compact />}
+        {slide.visual === "results" && <><Status value={matched.status} /><MatchedSummary /></>}
         <Link className="text-link slide-link" href={slide.link}>Open report section <ArrowRight size={16} /></Link>
       </motion.section>
     </AnimatePresence>
@@ -102,7 +151,7 @@ export function Slideshow() {
       <div className="inline-controls">
         <button type="button" className="secondary-link" onClick={() => setStarted(started === null ? Date.now() - elapsed * 1000 : null)}><Timer size={16} />{started === null ? (elapsed ? "Resume timer" : "Start timer") : "Pause timer"}</button>
         {elapsed > 0 && <button type="button" className="icon-btn reset-timer" onClick={() => { setStarted(null); setElapsed(0); }}>Reset</button>}
-        <span>{clock(elapsed)} / 10:00</span>
+        <span>{clock(elapsed)} / {clock(talkLimit)}</span>
       </div>
       <nav className="inline-controls" aria-label="Slide controls">
         <button type="button" className="secondary-link" onClick={() => go(-1)} disabled={index === 0}><ArrowLeft size={17} /> Previous</button>
@@ -110,6 +159,6 @@ export function Slideshow() {
         <button type="button" className="secondary-link" onClick={() => go(1)} disabled={index === slides.length - 1}>Next <ArrowRight size={17} /></button>
       </nav>
     </div>
-    <p className="slide-hint">9-minute talk · 1-minute buffer · Use ← and → to navigate</p>
+    <p className="slide-hint">{clock(allottedTime)} planned · {clock(talkLimit - allottedTime)} buffer · Use ← and → to navigate</p>
   </div>;
 }

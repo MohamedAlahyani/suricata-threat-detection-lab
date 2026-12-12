@@ -1,44 +1,71 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { FolderOpen } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { evidence } from "@/data/evidence";
+import { experiments } from "@/data/experiments";
 import { reviewedEve } from "@/data/reviewed-eve";
 import { CodeBlock } from "@/components/documentation/code-block";
 import { EveExplorer } from "@/components/evidence/explorer";
-import { PageTitle, Status, Table } from "@/components/documentation/elements";
+import { ExperimentStatus, PageTitle, Table } from "@/components/documentation/elements";
 import { dropRule } from "@/data/environments";
 import { Contents } from "@/components/layout/chrome";
 
-export const metadata: Metadata = { title: "Evidence and provenance" };
+export const metadata: Metadata = { title: "Experimental evidence" };
 
 export default function EvidencePage() {
   return <div className="article-grid"><article>
-    <PageTitle title="Evidence and provenance" lead="The index links recorded claims to the original material needed for independent review." />
+    <PageTitle title="Experimental evidence" lead="Supporting observations, original source metadata and an offline event extract for the project evaluation." />
+
+    <section id="manifest" className="prose-section">
+      <h2>Supporting findings</h2>
+      <div className="experiment-list">
+        {experiments.map((item) => <div className="experiment evidence-record" key={item.slug}>
+          <div>
+            <small>{item.category} · {item.author}</small>
+            <h3><Link href={"/experiments/" + item.slug + "/"}>{item.title}<ArrowUpRight size={16} aria-hidden /></Link></h3>
+            <p>{item.observed}</p>
+            <details>
+              <summary>Method and interpretation</summary>
+              <p>{item.method}</p>
+              <p>{item.interpretation}</p>
+            </details>
+          </div>
+          <ExperimentStatus completion={item.completion} evidenceBasis={item.evidenceBasis} />
+        </div>)}
+      </div>
+    </section>
+
     <section id="provenance" className="prose-section">
-      <h2>Provenance labels</h2>
-      <dl className="anatomy">
-        <div><dt><Status value="Previously recorded" /></dt><dd>Recorded in prior project conversation.</dd></div>
-        <div><dt><Status value="Teammate-reported" /></dt><dd>Reported by Mouad and awaiting original supporting artifacts.</dd></div>
-        <div><dt><Status value="Artifact-verified" /></dt><dd>Independently inspected original artifact. No entries currently qualify.</dd></div>
-        <div><dt><Status value="Pending evidence" /></dt><dd>Source material unavailable for review.</dd></div>
-        <div><dt><Status value="Unfinished" /></dt><dd>Work with outstanding implementation or validation.</dd></div>
-      </dl>
+      <h2>Evidence provenance</h2>
+      <p>Completion describes the work performed. The source label identifies how each outcome is supported. Documented results come from project observations. Original files are listed where reviewed. Teammate reports are attributed to the experiment owner. The prototype label covers the documented interface and reachability check.</p>
+      <details>
+        <summary>Reviewed source files</summary>
+        <Table caption="Source artifacts reviewed for the report" columns={["Record", "Lab", "Source"]} rows={evidence.map((item) => [
+          <div key="record"><Link href={item.section}>{item.type}</Link><span className="table-detail">{item.description}</span></div>,
+          item.lab, item.filename,
+        ])} />
+      </details>
     </section>
-    <section id="manifest" className="prose-section"><h2>Evidence index</h2>
-      <Table caption="LAB-28 evidence manifest" columns={["Record", "Author", "Lab", "Status"]} rows={evidence.map((item) => [
-        <div key="record"><Link href={item.section}>{item.type}</Link><span className="table-detail">{item.description}</span></div>,
-        item.author, item.lab ?? "Pending", <Status key="status" value={item.status} />,
-      ])} />
+
+    <section id="excerpts" className="prose-section"><h2>Reviewed excerpts</h2>
+      <p>The harmless marker rule below matches the supplied rule file. The <Link href="/results/#latency">individual HTTP timings</Link> come from the original client output.</p>
+      <CodeBlock code={dropRule} label="Reviewed marker rule · lab15.rules" />
     </section>
-    <section id="excerpts" className="prose-section"><h2>Available excerpts</h2>
-      <p>The marker rule below was reconstructed from the project conversation. The five individual IPS timing values are documented as a <Link href="/results/#latency">conversation transcription</Link>.</p>
-      <CodeBlock code={dropRule} label="Reconstructed rule excerpt · original export pending" />
-    </section>
+
     <section id="eve" className="prose-section"><h2>Static EVE explorer</h2>
-      {reviewedEve ? <EveExplorer {...reviewedEve} /> : <div className="panel empty-evidence"><FolderOpen size={23} /><div><strong>Reviewed EVE export pending</strong><p>A static, sanitized dataset is required to show event records. Historical exports skipped some malformed lines. The count is unknown.</p></div></div>}
+      <p>Six reviewed LAB-27 marker alerts from Mohamed’s export. The extract retains only timestamps, documented lab endpoints, and alert identifiers and decisions.</p>
+      <EveExplorer {...reviewedEve} />
+    </section>
+
+    <section id="normalization" className="prose-section"><h2>Mouad’s EVE normalization</h2>
+      <Table caption="Reviewed EVE and normalized exports" columns={["Mode", "Raw EVE entries", "Normalized entries", "Alert entries"]} rows={[
+        ["IDS", 40, 40, "1 allowed"], ["IPS", 25, 25, "1 blocked"],
+      ]} />
+      <p>Common event fields match between the original and normalized files. All four files parsed without skipped lines. The counts describe these exports. Trial denominators require a mapping to individual requests.</p>
     </section>
   </article><Contents sections={[
-    { id: "provenance", title: "Provenance labels" }, { id: "manifest", title: "Evidence index" },
-    { id: "excerpts", title: "Available excerpts" }, { id: "eve", title: "Static EVE explorer" },
+    { id: "manifest", title: "Supporting findings" }, { id: "provenance", title: "Evidence provenance" },
+    { id: "excerpts", title: "Reviewed excerpts" }, { id: "eve", title: "Static EVE explorer" },
+    { id: "normalization", title: "Mouad’s EVE normalization" },
   ]} /></div>;
 }

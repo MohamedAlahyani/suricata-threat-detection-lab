@@ -2,13 +2,13 @@
   "datasets": [
     {
       "id": "lab27-matched-http",
-      "title": "LAB-27 matched HTTP trials",
+      "title": "Matched HTTP comparison",
       "author": "Mohamed Alahyani",
       "date": "2026-12-11",
-      "status": "Previously recorded",
+      "status": "Artifact-verified",
       "modes": {
-        "IDS": { "legitimate": { "count": 5, "total": 5 }, "detected": { "count": 3, "total": 3 }, "successful": { "count": 3, "total": 3 }, "prevented": { "count": 0, "total": 3 }, "meanMs": 5.03 },
-        "IPS": { "legitimate": { "count": 5, "total": 5 }, "detected": { "count": 3, "total": 3 }, "successful": { "count": 0, "total": 3 }, "prevented": { "count": 3, "total": 3 }, "meanMs": 7.55 }
+        "IDS": { "legitimate": { "count": 5, "total": 5 }, "detected": { "count": 3, "total": 3 }, "successful": { "count": 3, "total": 3 }, "prevented": { "count": 0, "total": 3 }, "meanMs": 5.0252 },
+        "IPS": { "legitimate": { "count": 5, "total": 5 }, "detected": { "count": 3, "total": 3 }, "successful": { "count": 0, "total": 3 }, "prevented": { "count": 3, "total": 3 }, "meanMs": 7.5524 }
       }
     },
     {
@@ -24,10 +24,15 @@
     }
   ],
   "latencies": [
-    { "scenarioId": "lab27-matched-http", "mode": "IPS", "ms": 15.007, "provenance": "Conversation transcription" },
-    { "scenarioId": "lab27-matched-http", "mode": "IPS", "ms": 3.698, "provenance": "Conversation transcription" },
-    { "scenarioId": "lab27-matched-http", "mode": "IPS", "ms": 7.033, "provenance": "Conversation transcription" },
-    { "scenarioId": "lab27-matched-http", "mode": "IPS", "ms": 5.751, "provenance": "Conversation transcription" },
-    { "scenarioId": "lab27-matched-http", "mode": "IPS", "ms": 6.273, "provenance": "Conversation transcription" }
+    {"scenarioId": "lab27-matched-http", "mode": "IDS", "ms": 7.402, "provenance": "Client output"},
+    {"scenarioId": "lab27-matched-http", "mode": "IDS", "ms": 4.236, "provenance": "Client output"},
+    {"scenarioId": "lab27-matched-http", "mode": "IDS", "ms": 4.396, "provenance": "Client output"},
+    {"scenarioId": "lab27-matched-http", "mode": "IDS", "ms": 4.566, "provenance": "Client output"},
+    {"scenarioId": "lab27-matched-http", "mode": "IDS", "ms": 4.526, "provenance": "Client output"},
+    {"scenarioId": "lab27-matched-http", "mode": "IPS", "ms": 15.007, "provenance": "Client output"},
+    {"scenarioId": "lab27-matched-http", "mode": "IPS", "ms": 3.698, "provenance": "Client output"},
+    {"scenarioId": "lab27-matched-http", "mode": "IPS", "ms": 7.033, "provenance": "Client output"},
+    {"scenarioId": "lab27-matched-http", "mode": "IPS", "ms": 5.751, "provenance": "Client output"},
+    {"scenarioId": "lab27-matched-http", "mode": "IPS", "ms": 6.273, "provenance": "Client output"}
   ]
 }

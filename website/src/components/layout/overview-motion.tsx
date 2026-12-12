@@ -11,7 +11,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const chapters = [
   { title: "Project objectives", href: "/introduction/", detail: "Scope and research objectives" },
-  { title: "Implementation phases", href: "/implementation/", detail: "Foundation, inspection and recovery" },
+  { title: "Project development", href: "/implementation/", detail: "Virtual laboratory, inspection and recovery" },
   { title: "Practical demonstration", href: "/demonstration/", detail: "Compare passive and inline decisions" },
 ];
 

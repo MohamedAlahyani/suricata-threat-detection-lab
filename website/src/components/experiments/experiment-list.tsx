@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
-import { Status } from "@/components/documentation/elements";
+import { ExperimentStatus } from "@/components/documentation/elements";
 import type { Experiment } from "@/types";
 
 export function ExperimentList({ experiments }: { experiments: Experiment[] }) {
@@ -17,8 +17,8 @@ export function ExperimentList({ experiments }: { experiments: Experiment[] }) {
       <span role="status">{filtered.length} of {experiments.length} experiments</span>
     </div>
     <div className="experiment-list">{filtered.map((item) => <article className="experiment" key={item.slug}>
-      <div><small>{item.lab ?? "Lab ID pending"} · {item.category} · {item.author}</small><h2><Link href={"/experiments/" + item.slug + "/"}>{item.title}<ArrowUpRight size={17} /></Link></h2><p>{item.question}</p></div>
-      <Status value={item.status} />
+      <div><small>{item.lab} · {item.category} · {item.author}</small><h2><Link href={"/experiments/" + item.slug + "/"}>{item.title}<ArrowUpRight size={17} /></Link></h2><p>{item.question}</p></div>
+      <ExperimentStatus completion={item.completion} evidenceBasis={item.evidenceBasis} />
     </article>)}</div>
     {filtered.length === 0 && <p>No experiments match these filters.</p>}
   </>;

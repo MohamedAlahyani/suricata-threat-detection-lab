@@ -17,7 +17,7 @@ function Charts({ dataset }: { dataset: Dataset }) {
   const config = [
     { data: chartData, label: "HTTP outcomes by inspection mode", unit: "%", max: 100 },
     ...(dataset.modes.IDS.meanMs !== null && dataset.modes.IPS.meanMs !== null
-      ? [{ data: latencyData, label: "Previously reported mean legitimate latency", unit: " ms", max: 10 }] : []),
+      ? [{ data: latencyData, label: "Mean legitimate HTTP latency", unit: " ms", max: 10 }] : []),
   ];
   return <div className="chart-stack" aria-hidden="true">{config.map(({ data, label, unit, max }) => <div key={label} className="chart">
     <strong>{label}</strong>
@@ -40,7 +40,8 @@ export function Results() {
   const [datasetId, setDatasetId] = useState(matched.id);
   const dataset = datasets.find(({ id }) => id === datasetId) ?? matched;
   const diff = latencyDifference(matched);
-  const transcriptionMean = mean(latencies.map(({ ms }) => ms));
+  const idsMean = mean(latencies.filter(({ mode }) => mode === "IDS").map(({ ms }) => ms));
+  const ipsMean = mean(latencies.filter(({ mode }) => mode === "IPS").map(({ ms }) => ms));
   return <>
     <section id="outcomes" className="prose-section">
       <div className="inline-controls">
@@ -57,32 +58,32 @@ export function Results() {
         <div className="section-line"><h2>{dataset.title}</h2><Status value={dataset.status} /></div>
         <p>{dataset.author} · {dataset.id === matched.id ? "11 December 2026" : "Underlying extra trials pending reconciliation"}</p>
         <Charts dataset={dataset} />
-        <Table caption={dataset.title + " · counts and reported means"} columns={["Metric", "IDS", "IPS"]} rows={[
+        <Table caption={dataset.title + " · counts and means"} columns={["Metric", "IDS", "IPS"]} rows={[
           ...rateMetrics.map(({ key, label }) => [label, fraction(dataset.modes.IDS[key]), fraction(dataset.modes.IPS[key])]),
           ["Mean legitimate HTTP latency",
             dataset.modes.IDS.meanMs === null ? "Unavailable" : dataset.modes.IDS.meanMs.toFixed(2) + " ms",
             dataset.modes.IPS.meanMs === null ? "Unavailable" : dataset.modes.IPS.meanMs.toFixed(2) + " ms"],
         ]} />
-        <p>{dataset.id === matched.id ? "The chart expresses each count as a percentage of its own trial group." : "The overlap with LAB-27 is unknown. The reported counts are kept separate and latency inputs remain pending."}</p>
+        <p>{dataset.id === matched.id ? "The chart expresses each count as a percentage of its own trial group." : "The overlap with the matched HTTP series is unknown. The consolidated figures remain separately attributed and do not provide latency samples."}</p>
       </>}
     </section>
     <section id="formulas" className="prose-section"><h2>Denominators and interpretation</h2>
       <ul><li>Detection = marker trials with a corresponding SID alert ÷ marker trials.</li><li>Prevention = marker trials with a correlated blocking decision and no client response ÷ marker trials.</li><li>Availability = successful legitimate HTTP requests ÷ legitimate HTTP requests.</li><li>Successful marker delivery = marker trials with a successful HTTP outcome ÷ marker trials.</li></ul>
       <p>Curl’s <code>000</code> indicates that no HTTP response was received. Attribute prevention by linking the client outcome to a blocked alert. No general false-positive or false-negative rate is calculated from these aggregates.</p>
     </section>
-    <section id="latency" className="prose-section"><h2>Latency transcription</h2>
-      <p>The reported IDS and IPS means differ by approximately {diff?.toFixed(2)} ms. The five IPS entries transcribed below average {transcriptionMean?.toFixed(4)} ms, which rounds to the reported 7.55 ms. Individual IDS values are unavailable. Recalculate both means against original files when available.</p>
-      <Table caption="LAB-27 · previously transcribed IPS legitimate HTTP times" columns={["Transcription entry", "Mode", "Latency (ms)", "Provenance"]} rows={latencies.map((sample, index) =>
+    <section id="latency" className="prose-section"><h2>Original client timings</h2>
+      <p>The five legitimate requests in each client export average {idsMean?.toFixed(4)} ms for IDS and {ipsMean?.toFixed(4)} ms for IPS. Using the unrounded means, the difference is approximately {diff?.toFixed(2)} ms.</p>
+      <Table caption="Matched series · legitimate HTTP request timings" columns={["Entry", "Mode", "Latency (ms)", "Provenance"]} rows={latencies.map((sample, index) =>
         [index + 1, sample.mode, sample.ms.toFixed(3), sample.provenance]
       )} />
       <p>Five legitimate requests per mode, order effects, VM scheduling and differing inspection methods limit any performance inference.</p>
     </section>
     <section id="operations" className="prose-section"><h2>Operational findings</h2>
       <Table caption="Supporting observations" columns={["Work", "Observation", "Status"]} rows={[
-        ["LAB-16 · Rules", "Unchanged hashes, no duplicate output, configuration validation exit 0 and regression alerts.", <Status key="status" value="Previously recorded" />],
-        ["LAB-23 · Recovery", "Forwarding and marker blocking restored after reboot. Startup traffic passed with bypass.", <Status key="status" value="Previously recorded" />],
-        ["LAB-17 · Replay", "Eight outcomes reported to match their originals. Per-trial records pending.", <Status key="status" value="Teammate-reported" />],
-        ["Tuning", "Rule tuning work reported. Rule diffs and measured changes pending.", <Status key="status" value="Teammate-reported" />],
+        ["Offline rule checks", "Unchanged hashes, no duplicate output, configuration validation exit 0 and regression alerts.", <Status key="status" value="Previously recorded" />],
+        ["Recovery", "Forwarding and marker blocking restored after reboot. Startup traffic passed with bypass.", <Status key="status" value="Previously recorded" />],
+        ["Replay validation", "Eight outcomes reported to match their originals.", <Status key="status" value="Teammate-reported" />],
+        ["Rule tuning", "Mouad reported tuning the rules. A measured change in false positives remains unverified.", <Status key="status" value="Teammate-reported" />],
       ]} />
     </section>
   </>;

@@ -8,6 +8,7 @@ test-results/
 .env*
 .vercel/
 private-evidence/
+/evidance/
 *.zip
 *.pcap
 *.pcapng

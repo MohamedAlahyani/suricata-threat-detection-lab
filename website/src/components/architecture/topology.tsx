@@ -6,19 +6,19 @@ import { motion, useReducedMotion } from "motion/react";
 import { environments, segments } from "@/data/environments";
 import type { Mode } from "@/types";
 
-export function Topology({ mode = "IPS", blocked = false }: { mode?: Mode; blocked?: boolean }) {
+export function Topology({ mode = "IPS", blocked = false }: { mode?: Mode | "routing"; blocked?: boolean }) {
   const name = useId();
   const reduced = useReducedMotion();
   const [client, sensor, victim] = environments[0].nodes;
   const nodes = [
-    { ...client, Icon: Laptop,caption: "TRAFFIC SOURCE" },
-    { ...sensor, Icon: Shield, caption: mode === "IPS" ? "INLINE SENSOR" : "PASSIVE SENSOR" },
+    { ...client, Icon: Laptop, caption: "TRAFFIC SOURCE" },
+    { ...sensor, Icon: Shield, caption: mode === "IPS" ? "INLINE SENSOR" : mode === "IDS" ? "PASSIVE SENSOR" : "ROUTED SENSOR" },
     { ...victim, Icon: Server, caption: "PROTECTED SERVICE" },
   ];
   return <figure className="topology">
     <figcaption className="topology-head">
       <span><Waypoints size={17} /> Inspection topology</span>
-      <span className="badge"><i /> {mode === "IPS" ? "INLINE IPS" : "PASSIVE IDS"}</span>
+      <span className="badge"><i /> {mode === "IPS" ? "INLINE IPS" : mode === "IDS" ? "PASSIVE IDS" : "ROUTING"}</span>
     </figcaption>
     <div className="topology-canvas">
       <svg className="topology-lines" viewBox="0 0 720 248" preserveAspectRatio="none" role="img" aria-labelledby={name}>
@@ -47,7 +47,7 @@ export function Topology({ mode = "IPS", blocked = false }: { mode?: Mode; block
         </motion.div>)}
       </div>
     </div>
-    <div className="topology-foot"><span><i /> {mode === "IPS" ? "NFQUEUE 0 · forwarded HTTP" : "AF_PACKET · ens33"}</span><span>Educational visualization</span></div>
+    <div className="topology-foot"><span><i /> {mode === "IPS" ? "NFQUEUE 0 · forwarded HTTP" : mode === "IDS" ? "AF_PACKET · ens33" : "IPv4 forwarding · two routed segments"}</span><span>Educational visualization</span></div>
   </figure>;
 }
 
