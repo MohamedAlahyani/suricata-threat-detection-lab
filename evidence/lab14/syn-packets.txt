@@ -1,0 +1,5 @@
+2026-12-05 21:20:04.976683 IP 192.168.56.10.49704 > 192.168.57.30.22: Flags [S], seq 2326434739, win 64240, options [mss 1460,sackOK,TS val 1441651636 ecr 0,nop,wscale 9], length 0
+2026-12-05 21:20:51.235522 IP 192.168.56.10.60446 > 192.168.57.30.22: Flags [S], seq 1735299179, win 64240, options [mss 1460,sackOK,TS val 217774236 ecr 0,nop,wscale 9], length 0
+2026-12-05 21:21:20.979166 IP 192.168.56.10.51906 > 192.168.57.30.22: Flags [S], seq 4262525068, win 64240, options [mss 1460,sackOK,TS val 881278716 ecr 0,nop,wscale 9], length 0
+2026-12-05 21:21:27.361829 IP 192.168.56.10.51920 > 192.168.57.30.22: Flags [S], seq 188740500, win 64240, options [mss 1460,sackOK,TS val 3912508193 ecr 0,nop,wscale 9], length 0
+2026-12-05 21:21:36.920635 IP 192.168.56.10.49678 > 192.168.57.30.22: Flags [S], seq 882858280, win 64240, options [mss 1460,sackOK,TS val 1934733106 ecr 0,nop,wscale 9], length 0

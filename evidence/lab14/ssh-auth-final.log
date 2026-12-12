@@ -1,0 +1,5 @@
+2026-12-05T21:20:08.422213+00:00 victim-server sshd-session[4394]: Accepted password for lab-account from 192.168.56.10 port 49704 ssh2
+2026-12-05T21:20:54.203198+00:00 victim-server sshd-session[4463]: Accepted password for lab-account from 192.168.56.10 port 60446 ssh2
+2026-12-05T21:21:24.618349+00:00 victim-server sshd-session[4550]: Failed password for lab-account from 192.168.56.10 port 51906 ssh2
+2026-12-05T21:21:30.516479+00:00 victim-server sshd-session[4554]: Failed password for lab-account from 192.168.56.10 port 51920 ssh2
+2026-12-05T21:21:40.548617+00:00 victim-server sshd-session[4557]: Failed password for lab-account from 192.168.56.10 port 49678 ssh2

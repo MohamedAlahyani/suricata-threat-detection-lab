@@ -1,0 +1,1 @@
+alert tcp 192.168.56.10 any -> 192.168.57.30 22 (msg:"LAB14 Repeated SSH Connection Activity"; flags:S; flow:stateless; threshold:type both, track by_src, count 3, seconds 30; classtype:misc-activity; sid:1000141; rev:1;)
