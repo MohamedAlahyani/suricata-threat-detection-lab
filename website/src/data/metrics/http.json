@@ -1,0 +1,33 @@
+{
+  "datasets": [
+    {
+      "id": "lab27-matched-http",
+      "title": "LAB-27 matched HTTP trials",
+      "author": "Mohamed Alahyani",
+      "date": "2026-12-11",
+      "status": "Previously recorded",
+      "modes": {
+        "IDS": { "legitimate": { "count": 5, "total": 5 }, "detected": { "count": 3, "total": 3 }, "successful": { "count": 3, "total": 3 }, "prevented": { "count": 0, "total": 3 }, "meanMs": 5.03 },
+        "IPS": { "legitimate": { "count": 5, "total": 5 }, "detected": { "count": 3, "total": 3 }, "successful": { "count": 0, "total": 3 }, "prevented": { "count": 3, "total": 3 }, "meanMs": 7.55 }
+      }
+    },
+    {
+      "id": "consolidated-http",
+      "title": "Consolidated HTTP report",
+      "author": "Mouad Hassari",
+      "date": null,
+      "status": "Teammate-reported",
+      "modes": {
+        "IDS": { "legitimate": { "count": 6, "total": 6 }, "detected": { "count": 4, "total": 4 }, "successful": null, "prevented": null, "meanMs": null },
+        "IPS": { "legitimate": { "count": 6, "total": 6 }, "detected": { "count": 4, "total": 4 }, "successful": null, "prevented": { "count": 4, "total": 4 }, "meanMs": null }
+      }
+    }
+  ],
+  "latencies": [
+    { "scenarioId": "lab27-matched-http", "mode": "IPS", "ms": 15.007, "provenance": "Conversation transcription" },
+    { "scenarioId": "lab27-matched-http", "mode": "IPS", "ms": 3.698, "provenance": "Conversation transcription" },
+    { "scenarioId": "lab27-matched-http", "mode": "IPS", "ms": 7.033, "provenance": "Conversation transcription" },
+    { "scenarioId": "lab27-matched-http", "mode": "IPS", "ms": 5.751, "provenance": "Conversation transcription" },
+    { "scenarioId": "lab27-matched-http", "mode": "IPS", "ms": 6.273, "provenance": "Conversation transcription" }
+  ]
+}
