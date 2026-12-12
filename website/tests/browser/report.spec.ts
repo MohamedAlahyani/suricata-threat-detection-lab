@@ -16,7 +16,7 @@ test("every primary route and experiment detail is available in the static expor
   }
   await page.goto("/experiments/");
   const links = await page.locator(".experiment h2 a").evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute("href")!));
-  expect(links).toHaveLength(13);
+  expect(links).toHaveLength(16);
   for (const link of links) expect((await page.goto(link))?.ok()).toBe(true);
   expect(errors).toEqual([]);
   expect((await page.goto("/missing-test-route/"))?.status()).toBe(404);
@@ -50,10 +50,13 @@ test("results charts and dataset controls preserve provenance and separate scan"
   await expect(page.locator(".recharts-wrapper > svg.recharts-surface")).toHaveCount(2);
   await expect(page.getByRole("row", { name: "Marker requests prevented 0/3 3/3" })).toBeVisible();
   await page.getByLabel("Dataset").selectOption("consolidated-http");
-  await expect(page.getByRole("row", { name: "Marker requests prevented Unavailable 4/4" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Pooled team HTTP summary" })).toBeVisible();
+  await expect(page.getByRole("row", { name: "Targeted requests prevented Unavailable 4/4" })).toBeVisible();
   await expect(page.locator(".recharts-wrapper > svg.recharts-surface")).toHaveCount(1);
   await page.getByRole("button", { name: "Scan", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Selective scan prevention" })).toBeVisible();
+  await expect(page.getByRole("row", { name: /SID 1000211 Allowed Blocked/ })).toBeVisible();
+  await expect(page.getByRole("row", { name: /Precision .*66.67%.*100%/ })).toBeVisible();
   await expect(page.locator(".recharts-wrapper > svg.recharts-surface")).toHaveCount(0);
   await page.goto("/evidence/");
   await expect(page.getByRole("heading", { name: "Experimental evidence" })).toBeVisible();

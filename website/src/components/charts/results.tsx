@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Status, Table } from "@/components/documentation/elements";
+import { parserReview, scanEvidence, selectiveEnforcement, supplementalRecovery } from "@/data/reviewed-findings";
 import { datasets, fraction, latencies, latencyDifference, matched, mean, percent, rateMetrics } from "@/lib/metrics";
 import type { Dataset } from "@/types";
 
 function Charts({ dataset }: { dataset: Dataset }) {
-  const shortLabels = ["Legitimate success", "Marker detected", "Marker delivered", "Marker prevented"];
+  const subject = dataset.author === "Shared" ? "Targeted request" : "Marker";
+  const shortLabels = ["Legitimate success", subject + " detected", subject + " delivered", subject + " prevented"];
   const chartData = rateMetrics.map(({ key }, i) => ({
     name: shortLabels[i],
     IDS: dataset.modes.IDS[key] ? percent(dataset.modes.IDS[key]) : null,
@@ -52,19 +54,28 @@ export function Results() {
           {datasets.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
         </select></label>}
       </div>
-      {traffic === "Scan" ? <div className="panel"><Status value="Teammate-reported" /><h2>Selective scan prevention</h2>
-        <p>Mouad reported selective prevention. Inputs, trial counts and client outcomes are pending. Scan work is evaluated separately from the HTTP workload.</p>
+      {traffic === "Scan" ? <div className="panel"><Status value="Artifact-verified" /><h2>Selective scan prevention</h2>
+        <p>{selectiveEnforcement}</p>
+        <Table caption="Observed probe decisions and separate availability controls" columns={["Observation", "IDS", "IPS"]} rows={[
+          ["Targeted probe · SID " + scanEvidence.sid, scanEvidence.idsDecision, scanEvidence.ipsDecision],
+          ["Legitimate HTTP control", "HTTP " + scanEvidence.httpStatus, "HTTP " + scanEvidence.httpStatus],
+          ["SSH reachability", scanEvidence.ssh, scanEvidence.ssh],
+        ]} />
+        <p>The archived files support these observed decisions and control outcomes. The scan workload has no verified trial denominator or success-rate estimate. These probe observations remain separate from the matched HTTP marker and pooled team HTTP figures.</p>
       </div> : <>
         <div className="section-line"><h2>{dataset.title}</h2><Status value={dataset.status} /></div>
-        <p>{dataset.author} · {dataset.id === matched.id ? "11 December 2026" : "Underlying extra trials pending reconciliation"}</p>
+        <p>{dataset.id === matched.id ? dataset.author + " · 11 December 2026" : "Shared project summary · pooled across the team"}</p>
         <Charts dataset={dataset} />
         <Table caption={dataset.title + " · counts and means"} columns={["Metric", "IDS", "IPS"]} rows={[
-          ...rateMetrics.map(({ key, label }) => [label, fraction(dataset.modes.IDS[key]), fraction(dataset.modes.IPS[key])]),
+          ...rateMetrics.map(({ key, label }) => [
+            dataset.author === "Shared" ? label.replace("Marker requests", "Targeted requests") : label,
+            fraction(dataset.modes.IDS[key]), fraction(dataset.modes.IPS[key]),
+          ]),
           ["Mean legitimate HTTP latency",
             dataset.modes.IDS.meanMs === null ? "Unavailable" : dataset.modes.IDS.meanMs.toFixed(2) + " ms",
             dataset.modes.IPS.meanMs === null ? "Unavailable" : dataset.modes.IPS.meanMs.toFixed(2) + " ms"],
         ]} />
-        <p>{dataset.id === matched.id ? "The chart expresses each count as a percentage of its own trial group." : "The overlap with the matched HTTP series is unknown. The consolidated figures remain separately attributed and do not provide latency samples."}</p>
+        <p>{dataset.id === matched.id ? "The chart expresses each count as a percentage of its own trial group." : "The pooled team figures use a separate provenance label. The overlap with the verified matched series is unknown, and the pooled summary provides no latency samples."}</p>
       </>}
     </section>
     <section id="formulas" className="prose-section"><h2>Denominators and interpretation</h2>
@@ -82,8 +93,8 @@ export function Results() {
       <Table caption="Supporting observations" columns={["Work", "Observation", "Status"]} rows={[
         ["Offline rule checks", "Unchanged hashes, no duplicate output, configuration validation exit 0 and regression alerts.", <Status key="status" value="Previously recorded" />],
         ["Recovery", "Forwarding and marker blocking restored after reboot. Startup traffic passed with bypass.", <Status key="status" value="Previously recorded" />],
-        ["Replay validation", "Eight outcomes reported to match their originals.", <Status key="status" value="Teammate-reported" />],
-        ["Rule tuning", "Mouad reported tuning the rules. A measured change in false positives remains unverified.", <Status key="status" value="Teammate-reported" />],
+        ["Offline parser and metrics checks", parserReview.tests.total + " automated Python tests passed on rerun against the reviewed repository fixtures.", <Status key="status" value="Artifact-verified" />],
+        ["Supplementary sensor reboot", supplementalRecovery, <Status key="status" value="Team-reported" />],
       ]} />
     </section>
   </>;

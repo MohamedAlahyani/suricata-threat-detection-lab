@@ -1,5 +1,6 @@
 import type { Section } from "./report";
 import { markerUri, normalUri, timeoutSeconds } from "@/data/environments";
+import { parserReview, selectiveEnforcement, sshReplayLimitation, supplementalRecovery, tuningResult } from "@/data/reviewed-findings";
 import { fraction, latencyDifference, matched } from "@/lib/metrics";
 
 const { IDS, IPS } = matched.modes;
@@ -65,7 +66,7 @@ export const development: Section[] = [
     id: "rules", title: "Engineering and tuning detection",
     paragraphs: [
       "We narrowed the detection rule to an established HTTP flow toward the protected server and a harmless string in the URI. The header defines the action, protocol, endpoints, direction and port. Options select the flow and buffer, match content and identify the signature with a SID and revision.",
-      "The supplied allowed alerts show the custom marker matched. The documented HTTP detection work also matched a URI-encoded form using the normalized HTTP URI buffer. For scan-related detections, thresholds help control how observed activity or repeated matches generate alerts. Labeled controls help distinguish reduced alert noise from reduced coverage. Mouad reported separate rule-tuning work.",
+      "The supplied allowed alerts show the custom marker matched. The documented HTTP detection work also matched a URI-encoded form using the normalized HTTP URI buffer. Mouad used labeled scan and benign captures to evaluate rule changes. " + tuningResult,
       "The offline rule-management procedure reused local rule material. It recorded unchanged hashes, an empty duplicate SID check, configuration validation exit 0 and matching regression alerts. It did not download newer signatures. These checks gave us a detection rule we could carry into inline enforcement.",
     ], accessory: "rules", cites: [3, 5, 16, 27],
   },
@@ -75,7 +76,7 @@ export const development: Section[] = [
       "A passive alert leaves delivery to the existing network path. To make Suricata’s decision affect delivery, we used Linux Netfilter and nftables to send selected forwarded packets to a userspace NFQUEUE listener. Suricata inspects queue 0 and returns a verdict. Accepted traffic continues through the remaining path. A drop stops delivery.",
       "Mohamed’s configured and live nftables snapshots show both directions of forwarded HTTP on TCP port 80 between Kali and the victim. SSH and sensor-originated requests are outside these queue rules. The inline service override selects queue 0. As in the passive tests, ordinary HTTP provides an availability control.",
       "The reviewed rule and blocked alerts support selective marker enforcement. The supplied service snapshot retains both the passive startup definition and its inline override. A rollback would restore a matching service startup mode and firewall policy and repeat the availability and marker controls. Comprehensive rollback testing remains unverified.",
-      "Mouad reported selective scan prevention on the shared VM setup. His policy and scan outcomes are evaluated separately from Mohamed’s HTTP comparison.",
+      selectiveEnforcement + " The scan policy and its control outcomes are evaluated separately from Mohamed’s matched HTTP comparison.",
     ], accessory: "topology", cites: [2, 6, 20],
   },
   {
@@ -84,6 +85,7 @@ export const development: Section[] = [
       "An inline sensor also needs to survive startup and reboot. The supplied files show the persistent nftables policy and systemd drop-ins that select the queue listener and order Suricata after nftables. IPv4 forwarding needs persistent configuration as well. A live sysctl value verifies the current state, while a reboot observation checks whether it returns after startup.",
       "Service ordering and queue readiness are separate checks. In this lab, queue bypass permits packets selected for the queue when no listener is attached, subject to the remaining firewall policy. This is a fail-open choice for that condition. A fail-closed policy favors keeping traffic inside inspection at the cost of potential service loss.",
       "The documented reboot observation records restored forwarding and marker blocking, with traffic passing during initialization under bypass. Supplied service snapshots corroborate the enabled and active state. A fully stopped listener, queue saturation and other failure modes require independent evidence.",
+      supplementalRecovery + " The supplementary reboot figure describes passive IDS recovery in Mouad’s reported run.",
     ], accessory: "service-configuration", cites: [2, 6, 7, 20],
   },
   {
@@ -92,7 +94,10 @@ export const development: Section[] = [
       "Mohamed’s matched comparison sent five legitimate and three marker requests per mode. The same client, destination and URI inputs were used. Client and server records were aligned with sensor events by mode, time, endpoints and signature. A sensor-originated attempt was excluded because it bypassed the selected forwarding path.",
       "The reviewed series records detection at " + fraction(IDS.detected) + " in IDS and " + fraction(IPS.detected) + " in IPS, IPS prevention at " + fraction(IPS.prevented) +
         ", and legitimate HTTP success at " + fraction(IDS.legitimate) + " per mode. The mean legitimate latency difference was " + latencyDifference(matched)?.toFixed(2) + " ms. Small samples and VM scheduling limit performance inference.",
-      "Mouad’s separate work covered scan prevention, service availability, tuning, replay consistency and EVE normalization. Raw and normalized EVE exports match on common fields for 40 IDS and 25 IPS records. Replay outcomes and consolidated HTTP counts retain their teammate-reported provenance. Event counts alone cannot determine trial denominators.",
+      "Mouad’s EVE parser and metrics pipeline passed " + parserReview.tests.total + " offline Python tests. The reviewed VM extracts contain " + parserReview.vmExtracts.ids +
+        " IDS and " + parserReview.vmExtracts.ips + " IPS records. The project authors report zero malformed records in a separate full VM run of " +
+        parserReview.fullRunReported.ids + " IDS and " + parserReview.fullRunReported.ips + " IPS records. " + sshReplayLimitation,
+      "The project’s pooled results report 4/4 targeted detections and 6/6 legitimate HTTP requests per mode. They retain team attribution and appear separately from Mohamed’s verified matched series.",
     ], accessory: "matched-summary", cites: [4, 14],
   },
   {

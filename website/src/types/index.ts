@@ -1,5 +1,5 @@
 export type Author = "Mohamed Alahyani" | "Mouad Hassari";
-export type VerificationStatus = "Previously recorded" | "Teammate-reported" | "Artifact-verified";
+export type VerificationStatus = "Previously recorded" | "Teammate-reported" | "Team-reported" | "Artifact-verified";
 export type ExperimentOwner = Author | "Shared";
 export type ExperimentCompletion = "Completed" | "Teammate-reported completion" | "Prototype — partially implemented";
 export type EvidenceBasis = "Original files reviewed" | "Results documented" | "Teammate report" | "Prototype documented";
@@ -15,7 +15,7 @@ export type Trial = { scenarioId: string; client: ClientOutcome; server: ServerO
 export type LatencyMeasurement = { scenarioId: string; mode: Mode; ms: number; provenance: "Client output" };
 export type Rate = { count: number; total: number };
 export type ModeResult = { legitimate: Rate; detected: Rate; successful: Rate | null; prevented: Rate | null; meanMs: number | null };
-export type Dataset = { id: string; title: string; author: Author; date: string | null; status: VerificationStatus; modes: Record<Mode, ModeResult> };
+export type Dataset = { id: string; title: string; author: ExperimentOwner; date: string | null; status: VerificationStatus; modes: Record<Mode, ModeResult> };
 export type Experiment = {
   slug: string; title: string; lab: string; author: ExperimentOwner; category: string;
   completion: ExperimentCompletion; evidenceBasis: EvidenceBasis;

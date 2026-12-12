@@ -1,9 +1,9 @@
 import { markerSid, markerUri, normalUri, timeoutSeconds, mohamed, mouad } from "./environments";
-import { fraction, matched, datasets } from "@/lib/metrics";
+import { fraction, matched } from "@/lib/metrics";
+import { parserReview, selectiveEnforcement, sshReplayLimitation, supplementalRecovery, tuningResult } from "./reviewed-findings";
 import type { Experiment } from "@/types";
 
 const { IDS, IPS } = matched.modes;
-const consolidated = datasets[1].modes;
 
 export const experiments: Experiment[] = [
   {
@@ -16,6 +16,28 @@ export const experiments: Experiment[] = [
     interpretation: "The event records demonstrate that the rule matched the observed inputs.",
     limitation: "The full client request series and its denominator are unavailable.",
     reproduce: "Use the reviewed alert signature with harmless input on an owned HTTP endpoint. Compare its SID with the local alert record.",
+  },
+  {
+    slug: "scan-detection", title: "Scan detection baseline", lab: "LAB-13", author: mouad, category: "Detection",
+    completion: "Completed", evidenceBasis: "Original files reviewed",
+    question: "Can the sensor distinguish the labeled scan captures from the benign control?",
+    method: "Review the archived EVE alert counts for the labeled captures and the benign SSH and HTTP control.",
+    expected: "Only the labeled scan captures should generate the corresponding custom alerts.",
+    observed: "The archived captures produced one and four custom alerts in the two scan cases, and zero in the benign control.",
+    interpretation: "The archived baseline demonstrates selective detection for those inputs and provides a comparison point for tuning.",
+    limitation: "The benign control represents one traffic case and cannot establish a general false-positive rate.",
+    reproduce: "Compare the archived EVE and alert table counts offline.",
+  },
+  {
+    slug: "ssh-correlation", title: "Repeated SSH activity and correlation", lab: "LAB-14", author: mouad, category: "Detection",
+    completion: "Completed", evidenceBasis: "Original files reviewed",
+    question: "How do network observations relate to authentication outcomes on the victim?",
+    method: "Compare the original EVE records with the victim authentication log using timestamps and connection identifiers.",
+    expected: "Network and host records can distinguish a connection-rate observation from a documented login outcome.",
+    observed: "The original study recorded five SSH connections, two successful authentications, three failures and one custom alert. " + sshReplayLimitation,
+    interpretation: "The original alert captured connection behavior. The victim log establishes the authentication outcomes.",
+    limitation: "The original alert did not establish the documented threshold timing. The single-threaded follow-up outcome is author-reported.",
+    reproduce: "Review the original network and host records and preserve the replay caveat.",
   },
   {
     slug: "http-detection", title: "HTTP pattern detection", lab: "LAB-15", author: mohamed, category: "Detection",
@@ -41,13 +63,13 @@ export const experiments: Experiment[] = [
   },
   {
     slug: "rule-tuning", title: "Rule tuning", lab: "LAB-17", author: mouad, category: "Detection",
-    completion: "Teammate-reported completion", evidenceBasis: "Teammate report",
+    completion: "Completed", evidenceBasis: "Original files reviewed",
     question: "Can narrower rule conditions improve the relevance of alerts?",
     method: "Compare alerts from the same labeled traffic before and after a rule change.",
     expected: "Unwanted matches decrease while intended matches are retained.",
-    observed: "Mouad reported that rule tuning was completed.",
-    interpretation: "A tuning comparison requires labeled inputs to distinguish reduced alert noise from reduced detection.",
-    limitation: "The effect on match rates cannot be quantified from the available observations.",
+    observed: tuningResult,
+    interpretation: "Both labeled positive cases still triggered alerts. The benign burst no longer triggered a custom alert in the tuned replay.",
+    limitation: "The comparison covers four labeled scenarios per phase. It does not estimate rates outside those cases.",
     reproduce: "Review sanitized rule diffs and use a harmless labeled fixture to check which events should match.",
   },
   {
@@ -63,24 +85,24 @@ export const experiments: Experiment[] = [
   },
   {
     slug: "scan-prevention", title: "Selective scan prevention", lab: "LAB-21", author: mouad, category: "Prevention",
-    completion: "Teammate-reported completion", evidenceBasis: "Teammate report",
+    completion: "Completed", evidenceBasis: "Original files reviewed",
     question: "Can a separate inline policy selectively enforce a scan-related rule?",
     method: "Compare the reported sensor decisions with the authorized control outcomes.",
     expected: "The control remains available while the selected input is subject to the configured policy.",
-    observed: "Mouad reported successful selective scan prevention.",
+    observed: selectiveEnforcement,
     interpretation: "The observation describes the reported scan workload. The HTTP comparison uses a separate workload.",
-    limitation: "The report supports a qualitative finding. A prevention rate requires the scan trial denominator.",
+    limitation: "The reviewed files contain one marker alert in each mode. They support the recorded decisions and control reachability. They do not establish an overall prevention rate.",
     reproduce: "Inspect supplied sanitized summaries offline, comparing each reported decision with its documented control.",
   },
   {
     slug: "service-availability", title: "Service availability", lab: "LAB-22", author: mouad, category: "Operations",
-    completion: "Teammate-reported completion", evidenceBasis: "Teammate report",
+    completion: "Completed", evidenceBasis: "Original files reviewed",
     question: "Does legitimate service remain reachable during selective enforcement?",
     method: "Separate baseline and enforced service checks and identify which traffic is within the policy scope.",
     expected: "Ordinary authorized requests remain eligible for delivery.",
-    observed: "Mouad reported that legitimate services remained reachable during the availability checks.",
+    observed: "The related IDS and IPS VM exports each contain a legitimate HTTP 200 response and bidirectional SSH flow evidence.",
     interpretation: "Availability controls help distinguish selective enforcement from service disruption.",
-    limitation: "The observation applies to reported checks. The consolidated HTTP results are presented separately.",
+    limitation: "These files support reachability in the observed windows. The SSH evidence is network-level, so authentication success under IPS remains outside this finding.",
     reproduce: "On an owned isolated service, record baseline and post-change health checks with the same benign workload.",
   },
   {
@@ -96,13 +118,13 @@ export const experiments: Experiment[] = [
   },
   {
     slug: "pcap-replay", title: "PCAP replay validation", lab: "LAB-24", author: mouad, category: "Analysis",
-    completion: "Teammate-reported completion", evidenceBasis: "Teammate report",
+    completion: "Completed", evidenceBasis: "Original files reviewed",
     question: "Do the recorded replay decisions agree with the prior observations?",
     method: "Compare the reported original and replay event summaries, preserving a mapping between input identifiers and decisions.",
     expected: "Equivalent inputs under the same inspected configuration yield equivalent matching outcomes.",
-    observed: "Mouad reported eight replay tests whose outcomes matched the original runs. LAB-24 cross-references the earlier LAB-17 replay observations.",
+    observed: "An offline audit of all eight archived LAB-17 replay outputs reproduced the recorded alert counts. LAB-24 cross-references this work. " + sshReplayLimitation,
     interpretation: "Agreement on the reported inputs supports repeatability for those cases.",
-    limitation: "Independent repeatability depends on matching each replay to its original input and run configuration.",
+    limitation: "The matching counts apply to the eight tuning outputs. The reported SSH follow-up concerns a separate input and replay mode.",
     reproduce: "Reconcile the reported scenario identifiers and decisions offline using reviewed summaries.",
   },
   {
@@ -111,22 +133,22 @@ export const experiments: Experiment[] = [
     question: "Can structured event records support offline correlation and metrics?",
     method: "Compare time, event type and endpoint fields between raw EVE records and normalized exports.",
     expected: "Normalization preserves the fields needed to compare and correlate events.",
-    observed: "Mouad’s raw EVE and normalized exports match on common event fields for 40 IDS records and 25 IPS records.",
+    observed: "Mouad’s raw EVE and normalized VM extracts match on common fields for 40 IDS and 25 IPS records. The project authors report a separate full-run parse of " +
+      parserReview.fullRunReported.ids + " IDS and " + parserReview.fullRunReported.ips + " IPS records with zero malformed records.",
     interpretation: "Normalization preserves the common fields needed to correlate alert and flow events. Event totals alone cannot supply trial denominators.",
-    limitation: "The supplied files describe their own event samples. Complete trial mapping and the historical malformed-line count remain unknown.",
+    limitation: "The supplied extracts are smaller than the reported full run. Event counts include flow and statistics records and cannot be treated as trial counts.",
     reproduce: "Use the local parser test with synthetic fixtures or privately review approved EVE exports before integrating a static dataset.",
   },
   {
     slug: "security-metrics", title: "Security metrics", lab: "LAB-25", author: mouad, category: "Analysis",
-    completion: "Teammate-reported completion", evidenceBasis: "Teammate report",
-    question: "Which measurements distinguish detection, prevention and service availability?",
-    method: "Summarize detections, inline blocking decisions and successful legitimate requests against their respective trial groups.",
-    expected: "Each metric can be traced to a defined set of trials and an explicit denominator.",
-    observed: "Mouad reported " + fraction(consolidated.IDS.detected) + " detections per mode, " +
-      fraction(consolidated.IPS.prevented) + " IPS preventions and " + fraction(consolidated.IPS.legitimate) + " legitimate successes per mode.",
-    interpretation: "Each rate describes a different outcome. Check the underlying trial identities before comparing or combining it with the matched LAB-27 series.",
-    limitation: "The full consolidated trial mapping and its overlap with Mohamed’s matched series are unverified.",
-    reproduce: "Use the definitions on the Results page and reconcile each numerator with its corresponding labeled trial set.",
+    completion: "Completed", evidenceBasis: "Original files reviewed",
+    question: "Can the team reproduce scenario-level detection measures from archived alerts and labeled inputs?",
+    method: "Use the offline metrics script to read the scenario manifest and compute the detection confusion matrix for each phase.",
+    expected: "Reprocessing identical inputs produces the same comparison and retains missing prevention or latency measurements as unavailable.",
+    observed: "The generated metrics matched both committed reports. Their files were identical, and all " + parserReview.tests.total + " parser and metrics tests passed in the reviewed suite.",
+    interpretation: "The script provides a reproducible link from archived alert data to the tuning metrics.",
+    limitation: "This manifest covers the tuning cases. Its prevention and latency entries are unavailable.",
+    reproduce: "Run the existing offline parser and metrics tests against the documented fixture set.",
   },
   {
     slug: "dashboard", title: "Dashboard prototype", lab: "LAB-26", author: mohamed, category: "Analysis",
@@ -148,9 +170,20 @@ export const experiments: Experiment[] = [
     expected: "Both configurations detect matching requests. Inline drop prevents matching delivery while ordinary HTTP remains available.",
     observed: "Mohamed’s matched HTTP series recorded IDS detection " + fraction(IDS.detected) + ", IPS detection " + fraction(IPS.detected) +
       ", IPS prevention " + fraction(IPS.prevented) + " and legitimate success " + fraction(IDS.legitimate) + " per mode. Client, server and SID " +
-      markerSid + " alert exports agree. Mouad’s consolidated figures appear separately in Results.",
+      markerSid + " alert exports agree. The pooled team results appear separately in Results.",
     interpretation: "Both inspection modes detected the marker. Inline placement allowed IPS to stop delivery while the legitimate control remained available.",
     limitation: "The earlier sensor-originated run was excluded because it bypassed forwarding inspection. Small samples, order effects, VM scheduling and differing inspection methods limit latency interpretation.",
     reproduce: "Use the harmless URIs and matched trial counts on isolated, authorized systems. Correlate each no-response outcome with its blocked alert and retain raw timing before calculating means.",
+  },
+  {
+    slug: "supplementary-recovery", title: "Supplementary sensor recovery", lab: "LAB-29", author: mouad, category: "Operations",
+    completion: "Teammate-reported completion", evidenceBasis: "Teammate report",
+    question: "Did the sensor resume passive inspection automatically after reboot?",
+    method: "Review the supplementary boot observation, engine load summary and capture counters together.",
+    expected: "The IDS starts automatically, loads its rules successfully and resumes capturing traffic.",
+    observed: supplementalRecovery + " The supplementary record also describes selective enforcement. The reviewed SID 1000211 decisions are documented in the scan-prevention record.",
+    interpretation: "Taken as reported, the observations describe automatic IDS recovery in that reboot interval.",
+    limitation: "The reviewed evidence set contains the SID 1000211 exports. The specific LAB-29 boot and counter values remain author-reported.",
+    reproduce: "Review the saved boot and capture records for the reported reboot rather than repeating the workload.",
   },
 ];

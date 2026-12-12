@@ -5,6 +5,7 @@ import { evidence } from "@/data/evidence";
 import { experiments } from "@/data/experiments";
 import { references } from "@/data/references";
 import { reviewedEve } from "@/data/reviewed-eve";
+import { parserReview, scanEvidence, tuning } from "@/data/reviewed-findings";
 import { filterEve, parseEve } from "@/lib/evidence";
 import { datasets, fraction, latencies, latencyDifference, matched, mean, percent } from "@/lib/metrics";
 import { searchEntries } from "@/lib/search";
@@ -20,10 +21,12 @@ test("all academic data validates", () => {
 test("experiment lab assignments and evidence provenance reflect the corrected academic record", () => {
   const labsBySlug = Object.fromEntries(experiments.map(({ slug, lab }) => [slug, lab]));
   assert.deepEqual(labsBySlug, {
-    "custom-signatures": "LAB-12", "http-detection": "LAB-15", "rule-management": "LAB-16",
+    "custom-signatures": "LAB-12", "scan-detection": "LAB-13", "ssh-correlation": "LAB-14",
+    "http-detection": "LAB-15", "rule-management": "LAB-16",
     "rule-tuning": "LAB-17", "http-prevention": "LAB-20", "scan-prevention": "LAB-21",
     "service-availability": "LAB-22", recovery: "LAB-23", "pcap-replay": "LAB-24",
     "eve-analysis": "LAB-24", "security-metrics": "LAB-25", dashboard: "LAB-26", "ids-vs-ips": "LAB-27",
+    "supplementary-recovery": "LAB-29",
   });
   assert.equal(experiments.find(({ slug }) => slug === "ids-vs-ips")?.author, "Shared");
   assert.equal(experiments.find(({ slug }) => slug === "dashboard")?.completion, "Prototype — partially implemented");
@@ -33,6 +36,20 @@ test("experiment lab assignments and evidence provenance reflect the corrected a
   assert(evidence.every(({ filename, status }) => filename && status === "Artifact-verified"));
 });
 
+test("reviewed Mouad outcomes retain replay, parser and pooled-result provenance", () => {
+  for (const phase of ["baseline", "tuned"] as const) {
+    const { precision, falsePositiveRate, truePositive, falsePositive, trueNegative, falseNegative, alerts } = tuning[phase];
+    assert.equal(truePositive + falsePositive + trueNegative + falseNegative, tuning.casesPerPhase);
+    assert.equal(Number((truePositive / (truePositive + falsePositive) * 100).toFixed(2)), precision);
+    assert.equal(falsePositive / (falsePositive + trueNegative) * 100, falsePositiveRate);
+    assert.equal(tuning.comparison.reduce((sum, item) => sum + item[phase], 0), alerts);
+  }
+  assert.equal(tuning.comparison.length * 2, tuning.replayChecks);
+  assert.equal(parserReview.tests.parser + parserReview.tests.metrics, parserReview.tests.total);
+  assert.deepEqual([scanEvidence.sid, scanEvidence.idsDecision, scanEvidence.ipsDecision], [1000211, "Allowed", "Blocked"]);
+  assert.equal(datasets[1].author, "Shared");
+  assert.equal(datasets[1].status, "Team-reported");
+});
 test("validation catches duplicates, impossible rates, missing mappings, and invalid latencies", () => {
   const damaged = structuredClone(matched);
   damaged.modes.IPS.prevented = { count: 4, total: 0 };

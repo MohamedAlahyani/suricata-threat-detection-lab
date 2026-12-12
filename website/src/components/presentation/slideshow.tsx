@@ -10,6 +10,7 @@ import { Simulator } from "@/components/demonstration/simulator";
 import { MatchedSummary } from "@/components/documentation/matched-summary";
 import { Status } from "@/components/documentation/elements";
 import { mohamed, mouad } from "@/data/environments";
+import { parserReview, scanEvidence, sshReplayLimitation, tuning } from "@/data/reviewed-findings";
 import { fraction, matched } from "@/lib/metrics";
 
 type Slide = {
@@ -21,23 +22,23 @@ type Slide = {
 };
 
 const slides: Slide[] = [
-  { title: "Advanced Configuration of the Suricata IPS", time: 35, points: [
+  { title: "Advanced Configuration of the Suricata IPS", time: 30, points: [
     "Can the same engine detect a known HTTP marker, stop delivery inline and keep ordinary HTTP available?",
     "An isolated laboratory gave us control over the endpoints, path and inputs.",
   ], link: "/introduction/" },
-  { title: "State of the art", time: 35, points: [
+  { title: "State of the art", time: 25, points: [
     "Firewalls control reachability. Protocol-aware inspection adds context from fields such as the HTTP URI.",
     "Suricata supports both passive alerts and inline verdicts, with structured EVE output for correlation.",
   ], link: "/state-of-the-art/" },
-  { title: "Building the virtual laboratory", time: 55, points: [
+  { title: "Building the virtual laboratory", time: 50, points: [
     "A Kali client and Ubuntu victim shared an isolated VMware LAN Segment. External connectivity stayed disconnected during tests.",
     "ICMP and routes checked the path. SSH provided administration and HTTP supplied a repeatable service control.",
   ], link: "/implementation/#virtual-machines", visual: "initial" },
-  { title: "Adding the routed sensor", time: 45, points: [
+  { title: "Adding the routed sensor", time: 40, points: [
     "The dedicated Ubuntu sensor divided the network into two segments, with one interface on each.",
     "Both routes pass through the sensor. Forwarding and interface snapshots support the final topology.",
   ], link: "/architecture/", visual: "routed" },
-  { title: "Engineering passive detection", time: 50, points: [
+  { title: "Engineering passive detection", time: 45, points: [
     "Mohamed used Suricata 7.0.3 in AF_PACKET mode on ens33.",
     "A local signature evaluated a harmless string in the normalized HTTP URI and recorded a distinct SID.",
     "Offline rule management reused local rules and exercised validation and regression checks.",
@@ -47,22 +48,30 @@ const slides: Slide[] = [
     "Systemd and persistent network settings restored the path after reboot. Queue bypass favored availability during initialization.",
     "The stopped-listener and other failure scenarios remain unverified.",
   ], link: "/reliability/" },
-  { title: "Practical demonstration", time: 65, points: [
+  { title: "Practical demonstration", time: 60, points: [
     "Try an ordinary request and the same harmless marker in passive and inline modes.",
     "The browser model illustrates the verdict and delivery. Actual evidence comes from the lab exports.",
   ], link: "/demonstration/", visual: "simulation" },
   { title: "How the system was evaluated", time: 45, points: [
     "Mohamed ran five legitimate requests and three marker requests per mode. Client responses, server receipt and EVE decisions were correlated.",
-    "Mouad’s scan, service, tuning, replay and normalization work used separate evidence. Consolidated trial figures remain reported.",
+    "Mouad’s VM exports show SID " + scanEvidence.sid + " allowed in IDS and blocked in IPS, with separate HTTP and SSH controls.",
+    "Pooled HTTP totals are credited to both authors and shown separately from Mohamed’s matched series.",
   ], link: "/results/#method" },
-  { title: "What the comparison demonstrated", time: 75, points: [
+  { title: "What the comparison demonstrated", time: 70, points: [
     "Marker detection · IDS " + fraction(matched.modes.IDS.detected) + " · IPS " + fraction(matched.modes.IPS.detected),
     "Legitimate HTTP success · IDS " + fraction(matched.modes.IDS.legitimate) + " · IPS " + fraction(matched.modes.IPS.legitimate),
     "The inline verdict prevented marked delivery in this controlled series.",
   ], link: "/results/#outcomes", visual: "results" },
-  { title: "Contributions and limitations", time: 50, points: [
-    "Mohamed built the routed sensor and HTTP enforcement, recovery checks and matched series. Mouad worked on tuning, scan prevention, availability, replay, EVE parsing and metrics.",
-    "The comparison and interpretation were shared. Small samples and VM scheduling limit latency inference.",
+  { title: "Tuning and reproducibility", time: 45, points: [
+    "Mouad’s tuning raised precision from " + tuning.baseline.precision + "% to " + tuning.tuned.precision +
+      "% and lowered the false-positive rate from " + tuning.baseline.falsePositiveRate + "% to " + tuning.tuned.falsePositiveRate + "% across four labeled cases.",
+    tuning.replayChecks + " archived replay outputs matched the recorded counts. The parser and metrics suite passed all " + parserReview.tests.total + " tests.",
+    sshReplayLimitation,
+  ], link: "/results/#validation" },
+  { title: "Contributions and limitations", time: 45, points: [
+    "Mohamed built the routed sensor and HTTP enforcement and collected recovery and matched HTTP evidence.",
+    "Mouad correlated SSH alerts, tuned scan detection, checked selective enforcement and implemented the offline parser and metrics.",
+    "Both authors interpreted the comparison. The supplementary full-VM parser and recovery totals remain team-reported.",
     "The dashboard remains a prototype with unvalidated live data integration and filters.",
   ], link: "/evaluation/" },
   { title: "Conclusion", time: 40, points: [

@@ -1,4 +1,5 @@
 import { development } from "./development";
+import { parserReview, selectiveEnforcement, sshReplayLimitation, supplementalRecovery, tuningResult } from "@/data/reviewed-findings";
 
 export type Section = {
   id: string;
@@ -75,7 +76,7 @@ export const report: Record<string, { title: string; lead: string; sections: Sec
         "The final architecture connects the routing path, rule engine and evidence pipeline. Client output shows the outcome at the request origin, EVE shows the sensor decision and the server log shows whether the application received the request.",
       ], accessory: "packet-lifecycle", cites: [2, 4] },
       { id: "environments", title: "Shared VM setup and sensor versions", paragraphs: [
-        "Both authors used the VMware VM setup. Mohamed’s exports document the layout shown above. Mouad’s Suricata version was supplied by the project authors. Each author’s test records retain their own provenance.",
+        "Both authors used the VMware VM setup. Mohamed’s exports document the layout shown above. Mouad’s Suricata 8.0.3 version appears in the repository’s validation output. Each author’s test records retain their own provenance.",
       ], accessory: "environments" },
     ],
   },
@@ -101,7 +102,7 @@ export const report: Record<string, { title: string; lead: string; sections: Sec
         "The queue selects traffic between the documented client and victim in both directions on TCP port 80. SSH and sensor-originated requests stay outside this queue. The acceptance control is successful delivery of an ordinary HTTP request.",
       ], accessory: "topology", cites: [2, 6, 16] },
       { id: "scan-scope", title: "Separate scan-prevention work", paragraphs: [
-        "Mouad reported a selective scan-prevention exercise on the shared VM setup. That observation concerns a different workload. The scan comparison remains qualitative because its trial denominator and complete control series are unavailable.",
+        selectiveEnforcement + " The scan comparison remains qualitative because its full trial denominator is unavailable.",
       ], accessory: "evaluation-link" },
     ],
   },
@@ -119,6 +120,7 @@ export const report: Record<string, { title: string; lead: string; sections: Sec
       ], cites: [2, 6] },
       { id: "reboot", title: "What the recovery check establishes", paragraphs: [
         "The documented reboot observation records restored forwarding and marker blocking. Traffic passed during initialization with queue bypass. The supplied journal and service state exports corroborate startup and enabled and active services.",
+        supplementalRecovery + " This was a passive IDS recovery observation attributed to the supplementary VM run.",
         "A planned configuration recovery uses known copies of the firewall policy, engine config and rules. After restoring them, check the selected mode and network path, then repeat ordinary HTTP and the marker comparison. The available record supports the reboot observation. A fully stopped-listener run and comprehensive rollback validation remain unverified.",
       ], accessory: "service-check", cites: [20] },
     ],
@@ -129,8 +131,9 @@ export const report: Record<string, { title: string; lead: string; sections: Sec
     sections: [
       { id: "contributions", title: "Author contributions", paragraphs: [
         "Mohamed Alahyani worked on the foundation, dedicated sensor, signatures, HTTP detection and prevention, rule management, migration, persistence and recovery, the dashboard prototype and website development.",
-        "Mouad Hassari contributed to foundation work, tuning, scan prevention, service availability, replay validation, EVE parsing, metrics and evidence consolidation.",
-        "Both authors contributed to the LAB-27 comparison. Mohamed’s matched HTTP measurements and Mouad’s consolidated results retain their respective provenance.",
+        "Mouad Hassari established the scan detection baseline, correlated SSH alerts with host authentication records, measured rule tuning and reviewed selective prevention with legitimate service controls. " + tuningResult,
+        "Mouad also implemented the EVE normalization and metrics scripts. The reviewed suite passed all " + parserReview.tests.total + " offline tests. " + sshReplayLimitation,
+        "Both authors contributed to the LAB-27 comparison. Mohamed’s matched series is artifact-verified. Both authors are credited for the separate pooled team HTTP figures.",
       ] },
       { id: "opinions", title: "Author perspectives for review", paragraphs: [
         "Draft perspective for Mohamed: I would favor narrow inline scope, where a known test and a stable baseline can validate the consequences of enforcement. Recovery checks deserve the same attention as signature validation.",
@@ -150,7 +153,7 @@ export const report: Record<string, { title: string; lead: string; sections: Sec
     sections: [
       { id: "findings", title: "Controlled findings", paragraphs: [
         "The project used a two-interface routed sensor, local HTTP signatures, AF_PACKET observation and a scoped NFQUEUE inline policy. In the matched LAB-27 trials both modes detected the marker in every recorded marker request. The passive mode allowed delivery and the inline mode prevented it. Both permitted all recorded legitimate HTTP requests.",
-        "LAB-23 recorded forwarding and restored blocking after reboot, with traffic allowed during initialization under bypass. LAB-27 restored IPS after comparison and checked the ordinary and marker paths.",
+        "LAB-23 recorded forwarding and restored blocking after reboot, with traffic allowed during initialization under bypass. LAB-27 restored IPS after comparison and checked the ordinary and marker paths. Mouad’s work separately verified a reduction in false positives for the labeled tuning cases and selective probe decisions with legitimate controls available.",
       ], accessory: "matched-summary" },
       { id: "next", title: "Further work", paragraphs: [
         "Validate source artifacts, complete cross-author reconciliation and collect larger randomized timing samples. Document multiple failure states and test a reviewed offline event pipeline. Extend the assessment with explicitly labeled controls before drawing broader conclusions about security or performance.",

@@ -3,10 +3,11 @@ import type { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
 import { evidence } from "@/data/evidence";
 import { experiments } from "@/data/experiments";
+import { parserReview } from "@/data/reviewed-findings";
 import { reviewedEve } from "@/data/reviewed-eve";
 import { CodeBlock } from "@/components/documentation/code-block";
 import { EveExplorer } from "@/components/evidence/explorer";
-import { ExperimentStatus, PageTitle, Table } from "@/components/documentation/elements";
+import { ExperimentStatus, PageTitle, Status, Table } from "@/components/documentation/elements";
 import { dropRule } from "@/data/environments";
 import { Contents } from "@/components/layout/chrome";
 
@@ -37,7 +38,7 @@ export default function EvidencePage() {
 
     <section id="provenance" className="prose-section">
       <h2>Evidence provenance</h2>
-      <p>Completion describes the work performed. The source label identifies how each outcome is supported. Documented results come from project observations. Original files are listed where reviewed. Teammate reports are attributed to the experiment owner. The prototype label covers the documented interface and reachability check.</p>
+      <p>Completion describes the work performed. Artifact verification comes from reviewed source files or reproduced offline calculations. A screenshot can document the visible state at one moment. The full parser run and exact recovery counters are attributed to the project authors’ account. The prototype label covers the documented interface and reachability check.</p>
       <details>
         <summary>Reviewed source files</summary>
         <Table caption="Source artifacts reviewed for the report" columns={["Record", "Lab", "Source"]} rows={evidence.map((item) => [
@@ -58,10 +59,12 @@ export default function EvidencePage() {
     </section>
 
     <section id="normalization" className="prose-section"><h2>Mouad’s EVE normalization</h2>
-      <Table caption="Reviewed EVE and normalized exports" columns={["Mode", "Raw EVE entries", "Normalized entries", "Alert entries"]} rows={[
-        ["IDS", 40, 40, "1 allowed"], ["IPS", 25, 25, "1 blocked"],
+      <Table caption="Reviewed EVE and normalized VM extracts" columns={["Mode", "Raw EVE entries", "Normalized entries", "Alert entries"]} rows={[
+        ["IDS", parserReview.vmExtracts.ids, parserReview.vmExtracts.ids, "1 allowed"],
+        ["IPS", parserReview.vmExtracts.ips, parserReview.vmExtracts.ips, "1 blocked"],
       ]} />
-      <p>Common event fields match between the original and normalized files. All four files parsed without skipped lines. The counts describe these exports. Trial denominators require a mapping to individual requests.</p>
+      <p>Common event fields match between the original and normalized extracts. All four files parsed without skipped lines. The repository also contains {parserReview.repositorySamples.tcp} normalized records from the TCP capture and {parserReview.repositorySamples.ssh} from the SSH capture, with matching totals in their respective EVE exports.</p>
+      <p><Status value="Team-reported" /> In the separate full VM run, the project authors report {parserReview.fullRunReported.ids} IDS and {parserReview.fullRunReported.ips} IPS records parsed successfully with zero malformed records. These event totals do not establish trial denominators.</p>
     </section>
   </article><Contents sections={[
     { id: "manifest", title: "Supporting findings" }, { id: "provenance", title: "Evidence provenance" },

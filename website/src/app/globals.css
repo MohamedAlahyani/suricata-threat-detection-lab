@@ -217,7 +217,7 @@ kbd { border: 1px solid var(--line-strong); color: var(--low); font-size: 10px; 
 .badge { display: inline-flex; align-items: center; gap: 7px; padding: 4px 8px; border: 1px solid var(--line); color: var(--muted); font: 11px/1.4 var(--mono); }
 .badge i, .topology-foot i { display: inline-block; width: 5px; height: 5px; background: var(--accent); }
 .status[data-status="Previously recorded"], .status[data-status="Artifact-verified"] { color: var(--accent); }
-.status[data-status="Teammate-reported"] { color: var(--warning); }
+.status[data-status="Teammate-reported"], .status[data-status="Team-reported"] { color: var(--warning); }
 .stat-grid { display: grid; border-top: 1px solid var(--line-strong); }
 .stat { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--line); }
 .feature-spread .stat { min-height: clamp(92px, 11vw, 152px); padding: 14px 0; }

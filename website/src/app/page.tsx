@@ -64,7 +64,7 @@ export default function Home() {
       <h2>Contributions</h2>
       <div className="split">
         <div><h3>{mohamed}</h3><p>Sensor and network foundation, HTTP signatures and prevention, rule management, migration, recovery, comparison and documentation.</p></div>
-        <div><h3>{mouad}</h3><p>Reported foundation, tuning, scan prevention, availability, replay validation, EVE parsing and metrics consolidation.</p></div>
+        <div><h3>{mouad}</h3><p>Scan detection and prevention, SSH correlation, rule tuning, replay validation, EVE normalization and reproducible metrics.</p></div>
       </div>
       <Link className="cover-text-link" href="/evaluation/">Read contributions and evaluation <ArrowUpRight size={17} aria-hidden /></Link>
     </section>

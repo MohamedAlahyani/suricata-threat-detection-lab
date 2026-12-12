@@ -13,10 +13,10 @@
     },
     {
       "id": "consolidated-http",
-      "title": "Consolidated HTTP report",
-      "author": "Mouad Hassari",
+      "title": "Pooled team HTTP summary",
+      "author": "Shared",
       "date": null,
-      "status": "Teammate-reported",
+      "status": "Team-reported",
       "modes": {
         "IDS": { "legitimate": { "count": 6, "total": 6 }, "detected": { "count": 4, "total": 4 }, "successful": null, "prevented": null, "meanMs": null },
         "IPS": { "legitimate": { "count": 6, "total": 6 }, "detected": { "count": 4, "total": 4 }, "successful": null, "prevented": { "count": 4, "total": 4 }, "meanMs": null }

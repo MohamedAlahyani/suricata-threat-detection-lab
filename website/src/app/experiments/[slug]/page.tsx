@@ -36,7 +36,7 @@ export default async function ExperimentPage({ params }: Props) {
     <div className="record-meta"><b>{item.author}</b>{item.date && <span>{item.date}</span>}<ExperimentStatus completion={item.completion} evidenceBasis={item.evidenceBasis} /></div>
     <section className="prose-section" id="design"><h2>Experimental design</h2>
       <dl className="anatomy">
-        <div><dt>Environment</dt><dd>Isolated VMware lab{env?.version && " with Suricata " + env.version}. {item.author === "Shared" && "The matched series below uses Mohamed’s configuration. Mouad’s consolidated figures use a separate provenance label."} <Link href="/architecture/">View architecture</Link></dd></div>
+        <div><dt>Environment</dt><dd>Isolated VMware lab{env?.version && " with Suricata " + env.version}. {item.author === "Shared" && "The matched series below uses Mohamed’s configuration. Pooled team figures have their own provenance label."} <Link href="/architecture/">View architecture</Link></dd></div>
         <div><dt>Objective and inputs</dt><dd>{item.method}</dd></div>
         <div><dt>Prerequisites</dt><dd>Owned isolated lab or a reviewed copy of its outputs. Confirm the configuration used for each test series before comparing results.</dd></div>
         <div><dt>Hypothesis and expected behavior</dt><dd>{item.expected}</dd></div>
