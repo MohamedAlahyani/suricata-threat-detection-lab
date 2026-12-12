@@ -12,7 +12,7 @@ export const environments: Environment[] = [
       { label: "Ubuntu victim", interfaces: [{ name: null, address: "192.168.57.30/24" }] },
     ],
   },
-  { author: mouad, platform: null, version: null, nodes: [] },
+  { author: mouad, platform: "VMware Workstation", version: "8.0.3", nodes: [] },
 ];
 
 export const segments = ["192.168.56.0/24", "192.168.57.0/24"];

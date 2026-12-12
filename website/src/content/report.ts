@@ -1,3 +1,5 @@
+import { development } from "./development";
+
 export type Section = {
   id: string;
   title: string;
@@ -20,8 +22,8 @@ export const report: Record<string, { title: string; lead: string; sections: Sec
         "Test selective enforcement with benign controls and evaluate startup, persistence and recovery. Trace each conclusion back to its dataset and evidence status.",
       ] },
       { id: "scope", title: "Scope and authorization", paragraphs: [
-        "The main comparison uses two isolated VMware networks, one Ubuntu sensor and a harmless string in an HTTP request. The client and destination are owned lab VMs. The documentation site has no connection to the lab.",
-        "Suricata was selected because its rule engine supports both modes and its EVE format supports event correlation. This report uses Mohamed’s recorded Suricata 7.0.3 context and treats Mouad’s separate setup independently.",
+        "We started with two owned virtual machines on an isolated segment, then split the network into two segments around a dedicated sensor. This let us control the route and compare passive and inline policies without sending test traffic to external systems.",
+        "We selected Suricata because its rule engine supports both modes and its EVE format supports event correlation. We expected a passive alert with delivery, inline blocking for the same marker and successful delivery of ordinary HTTP in both modes. The matched comparison uses Mohamed’s recorded Suricata 7.0.3 context. Mouad used the shared VM setup and his own test records.",
       ], cites: [2, 4] },
     ],
   },
@@ -61,56 +63,78 @@ export const report: Record<string, { title: string; lead: string; sections: Sec
     ],
   },
   architecture: {
-    title: "Lab architecture",
-    lead: "A dual-interface Ubuntu sensor routes between two isolated VMware segments and provides the point of observation or enforcement.",
+    title: "System architecture",
+    lead: "Compare the original two-VM network, the routed sensor, passive observation and selective inline inspection.",
     sections: [
-      { id: "topology", title: "Inspection topology", paragraphs: [
+      { id: "topology", title: "How the architecture evolved", paragraphs: [
+        "The initial design connected Kali directly to the Ubuntu victim on one isolated segment. Introducing the dual-interface sensor split that link into two segments, making the sensor the point where traffic crosses between networks.",
         "Kali routes the victim subnet through the sensor’s ens33 address. The victim routes return traffic through ens37. IPv4 forwarding on the sensor connects the two segments.",
-        "NFQUEUE 0 covers the two directions of forwarded HTTP on TCP port 80. SSH on TCP port 22 and sensor-originated requests are outside that queue scope.",
-      ], accessory: "topology" },
-      { id: "environments", title: "Two separate environments", paragraphs: [
-        "Mohamed recorded the VMware layout and configuration shown above. Mouad reported a separate environment with different interfaces, Suricata version and firewall configuration. The exact values are pending.",
+        "In the passive phase, the engine observes traffic through AF_PACKET on ens33. In the inline phase, NFQUEUE 0 covers both directions of forwarded HTTP on TCP port 80. SSH and sensor-originated requests are outside those queue rules.",
+      ], accessory: "architecture-evolution", cites: [2, 6, 7, 17] },
+      { id: "packet-lifecycle", title: "From request to evidence", paragraphs: [
+        "The final architecture connects the routing path, rule engine and evidence pipeline. Client output shows the outcome at the request origin, EVE shows the sensor decision and the server log shows whether the application received the request.",
+      ], accessory: "packet-lifecycle", cites: [2, 4] },
+      { id: "environments", title: "Shared VM setup and sensor versions", paragraphs: [
+        "Both authors used the VMware VM setup. Mohamed’s exports document the layout shown above. Mouad’s Suricata version was supplied by the project authors. Each author’s test records retain their own provenance.",
       ], accessory: "environments" },
     ],
   },
   implementation: {
-    title: "Practical implementation",
-    lead: "Six phases trace the work from network isolation through controlled enforcement and evaluation.",
+    title: "Project development",
+    lead: "From two isolated virtual machines to a routed Suricata sensor, selective enforcement, and a measured comparison of the two modes.",
+    sections: development,
+  },
+  "detection-prevention": {
+    title: "Detection and prevention",
+    lead: "How the project developed a known HTTP signature, moved its decision into the forwarding path and checked legitimate delivery.",
     sections: [
-      { id: "foundation", title: "1. Foundation and isolation", paragraphs: [
-        "Use two isolated VMware networks and configure the documented forward and return routes. Record interface addresses and confirm the protected subnet is reached through the sensor. Verify IPv4 forwarding from the sensor console. The prior record gives interface assignments and forwarding state. Original configuration exports are pending.",
-      ], accessory: "network-checks", cites: [7] },
-      { id: "ids", title: "2. Passive IDS and logging", paragraphs: [
-        "Observe cleartext HTTP on ens33 with Suricata 7.0.3 and AF_PACKET. Use EVE alert identity and timestamps to relate matches to the recorded client activity. The matched IDS run allowed all recorded HTTP requests. Original service arguments and EVE files remain pending.",
-      ], accessory: "validation-command", cites: [4] },
-      { id: "rules", title: "3. Rule engineering and validation", paragraphs: [
-        "Keep harmless marker signatures local and assign a unique SID per rule. LAB-15 detected the original and URI-encoded markers. In LAB-16 the offline update left hashes unchanged, the duplicate SID check printed nothing, configuration validation exited 0 and regression alerts were recorded.",
-        "The run used existing local rule material. New signature download and full rollback are outside the verified outcomes.",
-      ], accessory: "offline-command", cites: [3, 5] },
-      { id: "inline", title: "4. Inline migration and selective enforcement", paragraphs: [
-        "Move the HTTP policy onto the forwarding path using nftables and NFQUEUE 0. Record queue scope before enabling the drop rule and keep nonmatching HTTP as a control. Check a matching request against both client outcome and sensor decision.",
-        "The recorded HTTP path includes both forward directions. SSH and sensor-originated requests are outside that scope. Original firewall exports are pending.",
-      ], accessory: "firewall-check", cites: [2, 6] },
-      { id: "recovery", title: "5. Persistence and recovery", paragraphs: [
-        "LAB-23 recorded enabled services, persistence after reboot, continued forwarding and restored marker blocking. Queue bypass permitted traffic during initialization. Reserve separate scenarios for stopped listener, queue pressure and service fault behavior. A fully stopped-service test remains unconfirmed.",
-      ], accessory: "service-check" },
-      { id: "evaluation", title: "6. Comparison, replay and metrics", paragraphs: [
-        "LAB-27 compared the same request workload across the two configurations, then restored IPS and checked normal requests and marker blocking. Some malformed EVE lines were skipped in exports. Their count is unknown.",
-        "Mouad reported eight replay tests with outcomes matching the originals and processing real EVE logs. Mohamed’s LAB-26 prototype was reachable via an SSH tunnel. Live data integration and filter accuracy remain unvalidated.",
-      ] },
+      { id: "engineering", title: "Building a reliable match", paragraphs: [
+        "The initial alert-only rule provided a controlled positive case. Inspection of an established request limited the rule to the intended direction, while the normalized HTTP URI buffer let the engine recognize the documented original and encoded forms of the same harmless marker.",
+        "Rule tuning depends on both representative controls and intended matches. Thresholds can limit the frequency of alerts or require repeated matches, depending on the option. A reduction in alert count alone cannot show whether tuning reduced false positives or hid expected detections.",
+      ], accessory: "rules", cites: [3, 16, 27] },
+      { id: "change-control", title: "Rule changes and validation", paragraphs: [
+        "Keep separate versions of the rules, engine configuration and firewall policy so a change can be reviewed and reversed together. A syntax and configuration check validates the load. A known alert and an ordinary request provide a behavioral regression check.",
+        "The documented offline rule update used local input. The ruleset hashes stayed unchanged, configuration validation succeeded and the expected marker generated an alert. The workflow exercised local rule handling without acquiring a newer signature feed.",
+      ], accessory: "offline-command", cites: [5] },
+      { id: "decision", title: "From alert to verdict", paragraphs: [
+        "In passive mode, Linux forwards the traffic while Suricata examines it through AF_PACKET. Inline, nftables sends matching forwarded HTTP packets to NFQUEUE 0. Suricata evaluates the flow in userspace and issues the verdict. A drop silently discards matching packets, while a reject action can send a reset or error response. Mohamed used drop for the marker.",
+        "The queue selects traffic between the documented client and victim in both directions on TCP port 80. SSH and sensor-originated requests stay outside this queue. The acceptance control is successful delivery of an ordinary HTTP request.",
+      ], accessory: "topology", cites: [2, 6, 16] },
+      { id: "scan-scope", title: "Separate scan-prevention work", paragraphs: [
+        "Mouad reported a selective scan-prevention exercise on the shared VM setup. That observation concerns a different workload. The scan comparison remains qualitative because its trial denominator and complete control series are unavailable.",
+      ], accessory: "evaluation-link" },
+    ],
+  },
+  reliability: {
+    title: "Reliability and recovery",
+    lead: "The inline path depends on persisted routing, a loaded firewall policy and a ready userspace listener.",
+    sections: [
+      { id: "persistence", title: "Persisting the configuration", paragraphs: [
+        "The configuration needs three pieces after reboot. The operating system must restore the interfaces and routes, enable IPv4 forwarding and load the persistent nftables policy. The Suricata unit must then start in the capture mode that matches the policy.",
+        "Mohamed's systemd drop-ins select queue 0 in place of the passive startup command and order Suricata after nftables. Ordering the units controls startup sequence. It does not by itself prove the queue listener is ready when the first packets arrive.",
+      ], accessory: "service-configuration", cites: [6, 7, 20] },
+      { id: "queue-readiness", title: "Choosing the failure behavior", paragraphs: [
+        "Queue bypass permits traffic selected for the queue when no listener is connected, subject to the remaining firewall policy. This favors availability during that condition and creates a period in which matching traffic can pass without an IPS verdict.",
+        "A fail-closed design favors enforcement when the listener is absent and can interrupt legitimate service. Test the specific loss of the listener, initialization timing and queue pressure separately because these conditions need not have the same behavior.",
+      ], cites: [2, 6] },
+      { id: "reboot", title: "What the recovery check establishes", paragraphs: [
+        "The documented reboot observation records restored forwarding and marker blocking. Traffic passed during initialization with queue bypass. The supplied journal and service state exports corroborate startup and enabled and active services.",
+        "A planned configuration recovery uses known copies of the firewall policy, engine config and rules. After restoring them, check the selected mode and network path, then repeat ordinary HTTP and the marker comparison. The available record supports the reboot observation. A fully stopped-listener run and comprehensive rollback validation remain unverified.",
+      ], accessory: "service-check", cites: [20] },
     ],
   },
   evaluation: {
-    title: "Critical evaluation",
+    title: "Contributions and evaluation",
     lead: "The experiments support a narrow claim about selective HTTP prevention under the recorded lab configuration.",
     sections: [
       { id: "contributions", title: "Author contributions", paragraphs: [
-        "Mohamed Alahyani worked on the foundation, dedicated sensor, signatures, HTTP detection and prevention, rule management, migration, persistence and recovery, the partial dashboard, the matched comparison and website development.",
-        "Mouad Hassari reported contributions in foundation work, tuning, scan prevention, service availability, replay validation, EVE parsing, metrics and evidence consolidation. Individual lab ownership should be checked when project records become available.",
+        "Mohamed Alahyani worked on the foundation, dedicated sensor, signatures, HTTP detection and prevention, rule management, migration, persistence and recovery, the dashboard prototype and website development.",
+        "Mouad Hassari contributed to foundation work, tuning, scan prevention, service availability, replay validation, EVE parsing, metrics and evidence consolidation.",
+        "Both authors contributed to the LAB-27 comparison. Mohamed’s matched HTTP measurements and Mouad’s consolidated results retain their respective provenance.",
       ] },
       { id: "opinions", title: "Author perspectives for review", paragraphs: [
         "Draft perspective for Mohamed: I would favor narrow inline scope, where a known test and a stable baseline can validate the consequences of enforcement. Recovery checks deserve the same attention as signature validation.",
-        "Draft perspective for Mouad: I would prioritize reproducible event correlation and replay summaries before comparing effectiveness across separate environments. The split between detection and delivery makes both sides of the comparison easier to audit.",
+        "Draft perspective for Mouad: I would prioritize reproducible event correlation and replay summaries before comparing effectiveness across test series. The split between detection and delivery makes both sides of the comparison easier to audit.",
         "These draft perspectives require review and approval from both authors before submission.",
       ] },
       { id: "limitations", title: "Limitations and future work", paragraphs: [
@@ -136,9 +160,10 @@ export const report: Record<string, { title: string; lead: string; sections: Sec
 };
 
 export const implementations: Record<string, { code: string; label: string }> = {
+  "endpoint-checks": { code: "ss -lnt\nsystemctl status ssh", label: "Illustrative listener and service checks" },
+  "ids-configuration": { code: 'vars:\n  address-groups:\n    HOME_NET: "[192.168.57.0/24]"\n    EXTERNAL_NET: "!$HOME_NET"\n\naf-packet:\n  - interface: ens33\n\nrule-files:\n  - suricata.rules', label: "Selected lines from Mohamed’s reviewed Suricata configuration" },
+  "service-configuration": { code: "[Unit]\nWants=nftables.service\nAfter=nftables.service\n\n[Service]\nExecStart=\nExecStart=/usr/bin/suricata -D -q 0 -c /etc/suricata/suricata.yaml --pidfile /run/suricata.pid", label: "Selected settings from two reviewed systemd drop-ins" },
   "network-checks": { code: "ip -br address\nip route show\nsysctl net.ipv4.ip_forward", label: "Illustrative read-only checks" },
-  "validation-command": { code: "suricata --build-info", label: "Illustrative version and capture support check" },
   "offline-command": { code: "suricata-update --offline --no-reload\nsuricata -T -c /etc/suricata/suricata.yaml", label: "Recorded update options and illustrative validation command" },
-  "firewall-check": { code: "sudo nft list ruleset", label: "Illustrative read-only firewall check" },
   "service-check": { code: "systemctl is-enabled suricata nftables\nsystemctl is-active suricata nftables", label: "Illustrative service checks" },
 };

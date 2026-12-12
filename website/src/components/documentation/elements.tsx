@@ -1,8 +1,15 @@
 import Link from "next/link";
-import type { VerificationStatus } from "@/types";
+import type { Experiment, VerificationStatus } from "@/types";
 
 export function Status({ value }: { value: VerificationStatus }) {
   return <span className="badge status" data-status={value}>{value}</span>;
+}
+
+export function ExperimentStatus({ completion, evidenceBasis }: Pick<Experiment, "completion" | "evidenceBasis">) {
+  return <div className="experiment-state">
+    <span className="badge" data-completion={completion}>{completion}</span>
+    <span className="experiment-evidence">{evidenceBasis}</span>
+  </div>;
 }
 
 export function PageTitle({ tag, title, lead }: { tag?: string; title: string; lead: string }) {

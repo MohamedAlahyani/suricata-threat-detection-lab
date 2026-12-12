@@ -4,15 +4,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Contrast, Menu, Search, X } from "lucide-react";
-import { groups, hrefFor, navigation } from "@/data/navigation";
+import { groups, hrefFor, navigation, routes, supportingRoutes } from "@/data/navigation";
 import { searchEntries, type SearchEntry } from "@/lib/search";
 
-const primary = navigation.filter(({ slug }) => ["technology", "experiments", "results"].includes(slug));
+const primary = navigation.filter(({ slug }) => ["implementation", "architecture", "results"].includes(slug));
 
 function Brand() {
   return <Link href="/" className="brand">
     <span className="brand-mark" aria-hidden><i /><i /><i /></span>
-    <span>Suricata<small>Lab 28</small></span>
+    <span>Suricata<small>Technical report</small></span>
   </Link>;
 }
 
@@ -35,6 +35,7 @@ export function Chrome({ children, searchIndex }: { children: React.ReactNode; s
   const scrollBar = useRef<HTMLSpanElement>(null);
   const [query, setQuery] = useState("");
   const current = navigation.findIndex((entry) => entry.slug === slug);
+  const chapter = routes.find((entry) => entry.slug === slug);
   const previous = navigation[current - 1];
   const next = navigation[current + 1];
   const searchResults = searchEntries(searchIndex, query);
@@ -120,15 +121,17 @@ export function Chrome({ children, searchIndex }: { children: React.ReactNode; s
       <main id="main" className={"page-main" + (slug === "" ? " home-main" : "")}>
         {slug !== "" && <nav className="breadcrumb" aria-label="Breadcrumb">
           <Link href="/">Overview</Link><ChevronRight size={13} aria-hidden />
-          {detailTitle ? <><Link href={hrefFor(slug)}>{navigation[current]?.label}</Link><ChevronRight size={13} aria-hidden /><span aria-current="page">{detailTitle}</span></>
-            : <span aria-current="page">{navigation[current]?.label ?? "Report"}</span>}
+          {detailTitle ? <><Link href={hrefFor(slug)}>{chapter?.label}</Link><ChevronRight size={13} aria-hidden /><span aria-current="page">{detailTitle}</span></>
+            : <span aria-current="page">{chapter?.label ?? "Report"}</span>}
         </nav>}
         {children}
-        <nav className="pager" aria-label="Previous and next pages">
+        {current >= 0 && <nav className="pager" aria-label="Previous and next pages">
           {previous && <Link href={hrefFor(previous.slug)}><ArrowLeft size={17} />{previous.label}</Link>}
           {next && <Link href={hrefFor(next.slug)}>{next.label}<ArrowRight size={17} /></Link>}
-        </nav>
-        <footer className="footer"><Brand /><span>Mohamed Alahyani · Mouad Hassari</span><div><Link href="/references/">References</Link><Link href="/presentation/">Presentation <ArrowUpRight size={15} aria-hidden /></Link></div></footer>
+        </nav>}
+        <footer className="footer"><Brand /><span>Mohamed Alahyani · Mouad Hassari</span>
+          <div>{supportingRoutes.map(({ slug, label }) => <Link key={slug} href={hrefFor(slug)}>{label} <ArrowUpRight size={15} aria-hidden /></Link>)}</div>
+        </footer>
       </main>
     </div>}
   </>;

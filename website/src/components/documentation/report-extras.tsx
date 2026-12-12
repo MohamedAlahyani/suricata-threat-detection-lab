@@ -1,7 +1,9 @@
+import Link from "next/link";
 import { CodeBlock } from "./code-block";
 import { Cite, Table } from "./elements";
 import { MatchedSummary } from "./matched-summary";
-import { TopologyControls } from "@/components/architecture/topology";
+import { Topology, TopologyControls } from "@/components/architecture/topology";
+import { ArchitectureEvolution, InitialTopology } from "@/components/architecture/evolution";
 import { alertRule, dropRule, environments } from "@/data/environments";
 import { implementations } from "@/content/report";
 
@@ -19,14 +21,31 @@ export function Comparison() {
 
 export function ReportExtra({ name }: { name: string }) {
   if (name === "comparison") return <Comparison />;
+  if (name === "initial-topology") return <InitialTopology />;
+  if (name === "routed-topology") return <><Topology mode="routing" /><CodeBlock {...implementations["network-checks"]} /></>;
+  if (name === "architecture-evolution") return <ArchitectureEvolution />;
   if (name === "topology") return <TopologyControls />;
   if (name === "matched-summary") return <MatchedSummary />;
+  if (name === "evaluation-link") return <p><Link className="text-link" href="/results/#outcomes">Compare the HTTP and scan evaluations →</Link></p>;
+  if (name === "packet-lifecycle") return <>
+    <ol className="packet-lifecycle">
+      <li><strong>Generate</strong> Kali sends an ordinary or marked HTTP request.</li>
+      <li><strong>Route</strong> The destination subnet is reached through the sensor.</li>
+      <li><strong>Inspect</strong> nftables selects forwarded HTTP for NFQUEUE 0.</li>
+      <li><strong>Match</strong> Suricata evaluates the normalized URI against its configured rules.</li>
+      <li><strong>Decide</strong> The engine returns an accept or drop verdict.</li>
+      <li><strong>Deliver or block</strong> Accepted traffic can reach the victim. The marked drop stops at the sensor.</li>
+      <li><strong>Log</strong> A matching rule generates an EVE event.</li>
+      <li><strong>Analyze</strong> Compare the event, client response and server receipt.</li>
+    </ol>
+    <p><Link className="text-link" href="/demonstration/">Open the educational simulation →</Link></p>
+  </>;
   if (name === "environments") return <Table caption="Recorded environment comparison" columns={["Author", "Platform", "Suricata", "Network placement"]} rows={environments.map((env) =>
-    [env.author, env.platform ?? "Pending", env.version ?? "Pending", env.nodes.length ? "Dual-interface Ubuntu sensor, isolated routing" : "Separate setup, exact values pending"]
+    [env.author, env.platform ?? "Unspecified", env.version ?? "Unspecified", env.nodes.length ? "Dual-interface Ubuntu sensor, isolated routing" : "Shared VM setup"]
   )} />;
   if (name === "rules") return <>
-    <CodeBlock code={alertRule} label="Reconstructed rule · LAB-12 alert" />
-    <CodeBlock code={dropRule} label="Reconstructed rule · LAB-15 drop" />
+    <CodeBlock code={alertRule} label="Reviewed local rule · passive alert" />
+    <CodeBlock code={dropRule} label="Reviewed local rule · inline drop" />
     <dl className="anatomy">
       <div><dt>Action and header</dt><dd><code>drop http</code> matches the protocol and declares the inline action. The rest of the header scopes the endpoints and destination port.</dd></div>
       <div><dt>Flow and URI</dt><dd><code>flow:established,to_server</code> constrains direction and state. <code>http.uri</code> selects the normalized URI before matching the literal content.</dd></div>

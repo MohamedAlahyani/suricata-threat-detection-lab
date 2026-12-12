@@ -4,6 +4,7 @@ import { report } from "@/content/report";
 import { evidence } from "@/data/evidence";
 import { experiments } from "@/data/experiments";
 import { references } from "@/data/references";
+import { reviewedEve } from "@/data/reviewed-eve";
 import { filterEve, parseEve } from "@/lib/evidence";
 import { datasets, fraction, latencies, latencyDifference, matched, mean, percent } from "@/lib/metrics";
 import { searchEntries } from "@/lib/search";
@@ -14,6 +15,22 @@ const citationIds = [...Object.values(report).flatMap(({ sections }) => sections
 
 test("all academic data validates", () => {
   assert.deepEqual(validateData(datasets, latencies, experiments, evidence, references, citationIds), []);
+});
+
+test("experiment lab assignments and evidence provenance reflect the corrected academic record", () => {
+  const labsBySlug = Object.fromEntries(experiments.map(({ slug, lab }) => [slug, lab]));
+  assert.deepEqual(labsBySlug, {
+    "custom-signatures": "LAB-12", "http-detection": "LAB-15", "rule-management": "LAB-16",
+    "rule-tuning": "LAB-17", "http-prevention": "LAB-20", "scan-prevention": "LAB-21",
+    "service-availability": "LAB-22", recovery: "LAB-23", "pcap-replay": "LAB-24",
+    "eve-analysis": "LAB-24", "security-metrics": "LAB-25", dashboard: "LAB-26", "ids-vs-ips": "LAB-27",
+  });
+  assert.equal(experiments.find(({ slug }) => slug === "ids-vs-ips")?.author, "Shared");
+  assert.equal(experiments.find(({ slug }) => slug === "dashboard")?.completion, "Prototype — partially implemented");
+  const detection = experiments.find(({ slug }) => slug === "http-detection");
+  assert.equal(detection?.completion, "Completed");
+  assert.equal(detection?.evidenceBasis, "Results documented");
+  assert(evidence.every(({ filename, status }) => filename && status === "Artifact-verified"));
 });
 
 test("validation catches duplicates, impossible rates, missing mappings, and invalid latencies", () => {
@@ -29,12 +46,27 @@ test("validation catches duplicates, impossible rates, missing mappings, and inv
   }
 });
 
-test("published latency differences preserve missing samples and use the transcription", () => {
-  assert.equal(latencyDifference(matched)?.toFixed(2), "2.52");
+test("published latency differences use both LAB-27 client files", () => {
+  assert.equal(latencyDifference(matched)?.toFixed(2), "2.53");
   assert.equal(latencyDifference(datasets[1]), null);
   assert.equal(mean([]), null);
-  assert.equal(mean(latencies.map(({ ms }) => ms))?.toFixed(4), "7.5524");
-  assert(latencies.every((entry) => entry.mode === "IPS" && entry.scenarioId === matched.id));
+  for (const mode of ["IDS", "IPS"] as const) {
+    const samples = latencies.filter((entry) => entry.mode === mode);
+    assert.equal(samples.length, 5);
+    assert.equal(mean(samples.map(({ ms }) => ms))?.toFixed(4), matched.modes[mode].meanMs?.toFixed(4));
+    assert(samples.every((entry) => entry.scenarioId === matched.id && entry.provenance === "Client output"));
+  }
+});
+
+test("public EVE records contain only the reviewed LAB-27 marker fields", () => {
+  assert.deepEqual(reviewedEve.skipped, []);
+  assert.equal(reviewedEve.events.length, 6);
+  assert.equal(filterEve(reviewedEve.events, { sid: "1000015", action: "allowed" }).length, 3);
+  assert.equal(filterEve(reviewedEve.events, { sid: "1000015", action: "blocked" }).length, 3);
+  for (const { raw } of reviewedEve.events) {
+    assert.deepEqual(Object.keys(raw).sort(), ["alert", "dest_ip", "event_type", "src_ip", "timestamp"]);
+    assert.deepEqual(Object.keys(raw.alert as object).sort(), ["action", "severity", "signature", "signature_id"]);
+  }
 });
 
 test("results retain the supplied counts, unavailable cells and denominators", () => {
