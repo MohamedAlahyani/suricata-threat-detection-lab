@@ -1,0 +1,34 @@
+# Experimental Evidence
+
+This directory contains reviewed experimental results from the isolated Suricata threat detection laboratory.
+
+## Evidence Index
+
+| Lab | Experiment | Contributor | Status |
+|---|---|---|---|
+| 05 | Normal baseline traffic | Mouad Hassari | Tested locally |
+| 06 | Controlled Nmap traffic | Mouad Hassari | Tested locally |
+| 08 | Routed network validation | Shared | Independent review pending |
+| 09 | Suricata IDS configuration | Mouad Hassari | Local practice implementation; teammate verification pending |
+| 10 | Initial detection experiments | Mouad Hassari | Partially validated |
+
+## Experimental Limitations
+
+The initial five-port TCP connect scan did not generate a scan-specific alert.
+
+A controlled HTTP request containing an Nmap user-agent successfully triggered two Nmap-related signatures. This demonstrates signature matching rather than behavioural port-scan detection.
+
+Behavioural detection will be investigated during Lab 13.
+
+## Evidence Handling
+
+- Original evidence is retained privately.
+- Only reviewed and sanitized evidence is published.
+- Local practice implementations are not considered another contributor's official work.
+- Independent teammate verification is required before final acceptance.
+
+## Available Results
+
+- [Lab 05 — Baseline traffic](lab05/)
+- [Lab 06 — Nmap experiments](lab06/)
+- [Lab 10 — Detection experiments](lab10/)

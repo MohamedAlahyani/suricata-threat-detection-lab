@@ -1,0 +1,9 @@
+# Nmap 7.99 scan initiated Wed Nov 25 18:35:32 2026 as: /usr/lib/nmap/nmap --privileged -sT -n -p 8080 --reason -oN /home/kali-attacker/suricata-lab/lab06/closed-port.txt 192.168.56.30
+Nmap scan report for 192.168.56.30
+Host is up, received arp-response (0.00042s latency).
+
+PORT     STATE  SERVICE    REASON
+8080/tcp closed http-proxy conn-refused
+MAC Address: 00:0C:29:13:3A:73 (VMware)
+
+# Nmap done at Wed Nov 25 18:35:32 2026 -- 1 IP address (1 host up) scanned in 0.10 seconds

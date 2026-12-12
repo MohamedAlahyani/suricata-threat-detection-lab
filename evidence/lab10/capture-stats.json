@@ -1,0 +1,3 @@
+{"kernel_packets":7992,"kernel_drops":0,"errors":0,"afpacket":{"busy_loop_avg":0,"polls":22174,"poll_signal":0,"poll_timeout":18236,"poll_data":3938,"poll_errors":0,"send_errors":0}}
+{"kernel_packets":7992,"kernel_drops":0,"errors":0,"afpacket":{"busy_loop_avg":0,"polls":22353,"poll_signal":0,"poll_timeout":18415,"poll_data":3938,"poll_errors":0,"send_errors":0}}
+{"kernel_packets":7992,"kernel_drops":0,"errors":0,"afpacket":{"busy_loop_avg":0,"polls":22532,"poll_signal":0,"poll_timeout":18594,"poll_data":3938,"poll_errors":0,"send_errors":0}}

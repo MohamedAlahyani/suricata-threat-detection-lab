@@ -1,0 +1,19 @@
+Date: 2026-11-25
+Times: Kali local time (UTC-05:00)
+
+18:24:55 - TCP connect scan traffic
+nmap -sT -n -p 21,22,23,80,443 --reason -oN ~/suricata-lab/lab06/tcp-connect.txt 192.168.56.30
+
+18:32:59 - TCP SYN scan traffic
+sudo nmap -sS -n -p 21,22,23,80,443 --reason -oN ~/suricata-lab/lab06/tcp-syn.txt 192.168.56.30
+
+18:35:32 - Closed-port test traffic
+nmap -sT -n -p 8080 --reason -oN ~/suricata-lab/lab06/closed-port.txt 192.168.56.30
+
+Capture commands:
+
+sudo tcpdump -i eth0 -nn -w ~/suricata-lab/lab06/tcp-connect.pcap 'tcp and host 192.168.56.30'
+
+sudo tcpdump -i eth0 -nn -w ~/suricata-lab/lab06/tcp-syn.pcap 'tcp and host 192.168.56.30'
+
+sudo tcpdump -i eth0 -nn -w ~/suricata-lab/lab06/closed-port.pcap 'tcp port 8080 and host 192.168.56.30'
