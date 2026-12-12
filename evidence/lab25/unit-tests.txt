@@ -1,0 +1,21 @@
+test_alert (test_eve_parser.TestEveParser.test_alert) ... ok
+test_blocked_event (test_eve_parser.TestEveParser.test_blocked_event) ... ok
+test_flow (test_eve_parser.TestEveParser.test_flow) ... ok
+test_invalid_optional_objects (test_eve_parser.TestEveParser.test_invalid_optional_objects) ... ok
+test_missing_fields (test_eve_parser.TestEveParser.test_missing_fields) ... ok
+test_mixed_records (test_eve_parser.TestEveParser.test_mixed_records) ... ok
+test_same_input_output (test_eve_parser.TestEveParser.test_same_input_output) ... ok
+test_baseline_metrics (test_lab_metrics.TestLabMetrics.test_baseline_metrics) ... ok
+test_confusion_matrix (test_lab_metrics.TestLabMetrics.test_confusion_matrix) ... ok
+test_optional_boolean (test_lab_metrics.TestLabMetrics.test_optional_boolean) ... ok
+test_perfect_detection (test_lab_metrics.TestLabMetrics.test_perfect_detection) ... ok
+test_prevention_calculation (test_lab_metrics.TestLabMetrics.test_prevention_calculation) ... ok
+test_real_experiment_report (test_lab_metrics.TestLabMetrics.test_real_experiment_report) ... ok
+test_zero_denominator (test_lab_metrics.TestLabMetrics.test_zero_denominator) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.042s
+
+OK
+Skipped malformed record: line 4
+Skipped malformed record: line 5

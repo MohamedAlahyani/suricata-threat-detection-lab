@@ -1,0 +1,9 @@
+﻿phase,scenario,ground_truth,eve_path,expected_block,observed_block
+baseline,tcp-scan,positive,evidence/lab17/baseline/tcp-scan/eve.json,,
+baseline,service-scan,positive,evidence/lab17/baseline/service-scan/eve.json,,
+baseline,benign,negative,evidence/lab17/baseline/benign/eve.json,,
+baseline,benign-burst,negative,evidence/lab17/baseline/benign-burst/eve.json,,
+tuned,tcp-scan,positive,evidence/lab17/tuned/tcp-scan/eve.json,,
+tuned,service-scan,positive,evidence/lab17/tuned/service-scan/eve.json,,
+tuned,benign,negative,evidence/lab17/tuned/benign/eve.json,,
+tuned,benign-burst,negative,evidence/lab17/tuned/benign-burst/eve.json,,
