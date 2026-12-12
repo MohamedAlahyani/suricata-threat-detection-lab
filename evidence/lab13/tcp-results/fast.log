@@ -1,0 +1,1 @@
+12/05/2026-20:36:25.584376  [**] [1:1000131:1] LAB13 Possible TCP Port Scan [**] [Classification: Attempted Information Leak] [Priority: 2] {TCP} 192.168.56.10:46166 -> 192.168.57.30:443

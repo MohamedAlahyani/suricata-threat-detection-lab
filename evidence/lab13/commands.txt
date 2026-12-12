@@ -1,0 +1,24 @@
+Date: 2026-12-05
+Source: 192.168.56.10
+Target: 192.168.57.30
+Capture interface: ens37
+
+=== TCP scan (Kali) ===
+nmap -sT -n -Pn -p 21,22,23,80,443 --reason -oN ~/suricata-lab/lab13/tcp-scan.txt 192.168.57.30
+
+=== Service enumeration (Kali) ===
+nmap -sT -sV -n -Pn -p 80 --reason -oN ~/suricata-lab/lab13/service-scan.txt 192.168.57.30
+
+=== Benign control (Kali) ===
+curl -i http://192.168.57.30
+ssh labuser@192.168.57.30 hostname
+
+=== Capture procedure (Sensor) ===
+sudo tcpdump -i ens37 -nn -w CAPTURE.pcap 'tcp and host 192.168.56.10 and host 192.168.57.30'
+
+=== Offline analysis (Sensor) ===
+sudo suricata -r CAPTURE.pcap \
+-c /etc/suricata/suricata.yaml \
+-S ~/suricata-lab/lab13/lab13.rules \
+-l RESULTS_DIRECTORY \
+--set unix-command.enabled=no

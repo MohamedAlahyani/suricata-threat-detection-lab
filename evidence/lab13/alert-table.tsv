@@ -1,0 +1,6 @@
+Experiment	Timestamp	SID	Signature	Source	Destination	Action
+tcp	2026-12-05T20:36:25.584376+0000	1000131	LAB13 Possible TCP Port Scan	192.168.56.10	192.168.57.30	allowed
+service	2026-12-05T20:39:26.999210+0000	1000132	LAB13 Possible HTTP Service Enumeration	192.168.56.10	192.168.57.30	allowed
+service	2026-12-05T20:39:27.048571+0000	1000131	LAB13 Possible TCP Port Scan	192.168.56.10	192.168.57.30	allowed
+service	2026-12-05T20:39:27.062706+0000	1000132	LAB13 Possible HTTP Service Enumeration	192.168.56.10	192.168.57.30	allowed
+service	2026-12-05T20:39:27.076563+0000	1000132	LAB13 Possible HTTP Service Enumeration	192.168.56.10	192.168.57.30	allowed
