@@ -1,0 +1,5 @@
+Scenario	GroundTruth	Packets
+tcp-scan	Positive	15
+service-scan	Positive	86
+benign	Negative	55
+benign-burst	Negative	60

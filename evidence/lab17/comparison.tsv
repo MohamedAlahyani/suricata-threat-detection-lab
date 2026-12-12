@@ -1,0 +1,5 @@
+Scenario	Before	After
+tcp-scan	1	1
+service-scan	4	3
+benign	0	0
+benign-burst	1	0
